@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi Papandayan: Rika & Hana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fraunces -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Fraunces"', 'serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f2f7f4',
+                            100: '#e0ede5',
+                            200: '#c3dccd',
+                            300: '#98c2aa',
+                            400: '#67a181',
+                            500: '#458362',
+                            600: '#33684c',
+                            700: '#2a533e',
+                            800: '#234333',
+                            900: '#1d372b',
+                            950: '#0f1f18',
+                        },
+                        earth: {
+                            50: '#faf8f5',
+                            100: '#f3efe6',
+                            200: '#e6decb',
+                            300: '#d5c5a7',
+                            400: '#c2a87e',
+                            500: '#b38f5d',
+                            600: '#a67c4f',
+                            700: '#8a6242',
+                            800: '#71503a',
+                            900: '#5d4232',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean nature look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f2f7f4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #98c2aa;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #67a181;
+        }
+        .mountain-hero {
+            background-color: #0f1f18;
+            background-image: 
+                linear-gradient(175deg, rgba(15, 31, 24, 0.78) 0%, rgba(29, 55, 43, 0.72) 55%, rgba(15, 31, 24, 0.92) 100%),
+                url('https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center 40%;
+            position: relative;
+        }
+        .topo-overlay {
+            background-image: radial-gradient(rgba(152, 194, 170, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .topo-overlay {
+            background-image: radial-gradient(rgba(152, 194, 170, 0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: float-slow 3.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-earth-50 text-forest-950 min-h-screen flex flex-col selection:bg-forest-200 selection:text-forest-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-forest-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-forest-100 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="p-2 bg-amber-100 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="confirm-title" class="font-bold text-lg text-forest-950">Konfirmasi</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-forest-700 mb-6 leading-relaxed">Apakah Anda yakin ingin melakukan tindakan ini?</p>
+            <div class="flex justify-end gap-2">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-forest-700 hover:bg-forest-50 transition">Batal</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700 transition shadow-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Mountain Adventure Hero Banner -->
+    <header class="mountain-hero text-white relative overflow-hidden shadow-xl">
+        <div class="absolute inset-0 topo-overlay pointer-events-none"></div>
+        
+        <!-- Soft organic bottom transition into page background -->
+        <div class="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-earth-50 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pb-20 relative z-10">
+            <!-- Top Bar: Brand, Live Clock & Active Climber Switcher -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-forest-700/60 border border-emerald-400/30 flex items-center justify-center shadow-lg animate-float">
+                        <i data-lucide="mountain-snow" class="w-7 h-7 sm:w-8 sm:h-8 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 flex items-center gap-1">
+                                <i data-lucide="compass" class="w-3 h-3"></i> EXPEDITION 2.665 MDPL
+                            </span>
+                            <span id="sync-status" class="flex items-center gap-1.5 text-[11px] text-forest-200 bg-forest-950/50 px-2.5 py-0.5 rounded-full border border-forest-700/50">
+                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Menghubungkan...
+                            </span>
+                        </div>
+                        <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white mt-1">
+                            Misi Papandayan: Rika & Hana
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Live WIB Clock + Who is checking right now -->
+                <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+                    <!-- Real-time WIB Clock for Bank Transfer Verification -->
+                    <div class="bg-forest-950/70 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-forest-700/60 flex items-center gap-2.5">
+                        <div class="p-1.5 bg-emerald-500/20 rounded-lg text-emerald-300">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-forest-300 block leading-none">Waktu Rekening (WIB)</span>
+                            <span id="live-clock" class="font-mono text-xs sm:text-sm font-bold text-white">--:--:--</span>
+                        </div>
+                    </div>
+
+                    <!-- Active User Selector -->
+                    <div class="bg-forest-950/70 backdrop-blur-md p-1.5 rounded-2xl border border-forest-700/60 flex items-center gap-1">
+                        <span class="text-[11px] text-forest-300 px-2 font-medium hidden sm:inline">Yang Ceklis:</span>
+                        <button onclick="setActiveUser('RIKA')" id="btn-user-RIKA" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-forest-950 shadow">
+                            <span class="w-2 h-2 rounded-full bg-forest-950"></span> RIKA
+                        </button>
+                        <button onclick="setActiveUser('HANA')" id="btn-user-HANA" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-forest-200 hover:text-white">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> HANA
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Progress & Visual Mountain Trail Card -->
+            <div class="bg-forest-950/60 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-forest-200 text-xs sm:text-sm font-semibold uppercase tracking-wider">Saldo Rekening Bersama Terkumpul</span>
+                            <span id="motivation-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/30">
+                                🥾 Persiapan Basecamp
+                            </span>
+                        </div>
+                        <div class="flex items-baseline gap-3">
+                            <h2 id="total-saved-display" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Rp 0</h2>
+                            <span class="text-forest-200 text-sm font-medium">/ Rp 3.000.000</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5 text-xs">
+                        <div class="bg-forest-950/60 px-3.5 py-2 rounded-xl border border-forest-700/50">
+                            <span class="text-forest-300 block text-[10px] uppercase">Periode Misi</span>
+                            <span class="font-semibold text-white">1 Des 2026 – 31 Mar 2027</span>
+                        </div>
+                        <div class="bg-forest-950/60 px-3.5 py-2 rounded-xl border border-forest-700/50">
+                            <span class="text-forest-300 block text-[10px] uppercase">Sisa ke Puncak</span>
+                            <span id="remaining-target-display" class="font-bold text-amber-300">Rp 3.000.000</span>
+                        </div>
+                        <button onclick="copyBankReport()" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5" title="Salin ringkasan + jam checklist terakhir untuk dicocokkan dengan mutasi bank">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Laporan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visual Mountain Climbing Checkpoints -->
+                <div class="mb-3">
+                    <div class="flex justify-between text-[10px] sm:text-xs font-semibold text-forest-200 mb-2 px-1">
+                        <span class="flex items-center gap-1">🏕️ Camp David<br><span class="text-[9px] opacity-75">Rp 0</span></span>
+                        <span class="text-center">🌋 Kawah Baru<br><span class="text-[9px] opacity-75">Rp 750rb</span></span>
+                        <span class="text-center">⛺ Pondok Saladah<br><span class="text-[9px] opacity-75">Rp 1,5jt</span></span>
+                        <span class="text-center">🌲 Hutan Mati<br><span class="text-[9px] opacity-75">Rp 2,25jt</span></span>
+                        <span class="text-right text-amber-300">🏔️ Tegal Alun<br><span class="text-[9px] opacity-90">Rp 3,0jt</span></span>
+                    </div>
+                    
+                    <!-- Combined Progress Bar with Climber Marker -->
+                    <div class="w-full bg-forest-950/80 rounded-full h-4 p-1 border border-forest-600/50 relative">
+                        <div id="total-progress-bar" class="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 h-full rounded-full transition-all duration-700 ease-out relative" style="width: 0%">
+                            <div class="absolute -right-2 -top-2 w-6 h-6 rounded-full bg-white text-forest-950 shadow-lg flex items-center justify-center text-xs font-bold border-2 border-emerald-500">
+                                🥾
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-between items-center mt-3 pt-2 border-t border-white/10 text-xs text-forest-200 gap-2">
+                    <span id="total-percentage-text" class="font-bold text-emerald-300">0% Perjalanan Tercapai</span>
+                    <span id="last-activity-banner" class="text-[11px] text-forest-200 flex items-center gap-1.5">
+                        <i data-lucide="history" class="w-3.5 h-3.5 text-amber-300"></i> Belum ada aktivitas checklist
+                    </span>
+                </div>
+
+                <!-- Real Papandayan Scenic Spot Strip -->
+                <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-white/10">
+                    <div class="relative h-16 sm:h-20 rounded-2xl overflow-hidden group border border-white/15">
+                        <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=75" onerror="this.src='https://placehold.co/400x200/1d372b/e0ede5?text=Kawah+Papandayan'" alt="Kawah Papandayan" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/20 to-transparent flex items-end p-2">
+                            <span class="text-[10px] sm:text-xs font-bold text-white leading-tight">🌋 Kawah & Lembah</span>
+                        </div>
+                    </div>
+                    <div class="relative h-16 sm:h-20 rounded-2xl overflow-hidden group border border-white/15">
+                        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=75" onerror="this.src='https://placehold.co/400x200/2a533e/e0ede5?text=Pondok+Saladah'" alt="Camp Pondok Saladah" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/20 to-transparent flex items-end p-2">
+                            <span class="text-[10px] sm:text-xs font-bold text-white leading-tight">⛺ Pondok Saladah</span>
+                        </div>
+                    </div>
+                    <div class="relative h-16 sm:h-20 rounded-2xl overflow-hidden group border border-white/15">
+                        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=75" onerror="this.src='https://placehold.co/400x200/0f1f18/e0ede5?text=Hutan+Mati+%26+Edelweiss'" alt="Hutan Mati & Tegal Alun" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/20 to-transparent flex items-end p-2">
+                            <span class="text-[10px] sm:text-xs font-bold text-white leading-tight">🌼 Hutan Mati & Tegal Alun</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 flex-1 w-full pb-12">
+        
+        <!-- Individual Climber Cards (RIKA & HANA) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6">
+            <!-- RIKA CARD -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-forest-100 hover:border-forest-300 transition relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+                <div class="flex items-start justify-between mb-4 relative">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-900 font-serif font-bold text-xl flex items-center justify-center border border-emerald-300 shadow-sm">
+                            R
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-lg text-forest-950">RIKA</h3>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pendaki 1</span>
+                            </div>
+                            <p class="text-xs text-forest-600">Target: Rp 1.500.000</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="quickTodayCheck('RIKA')" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition flex items-center gap-1" title="Ceklis otomatis setoran Rp13.000 berikutnya untuk Rika beserta jam sekarang">
+                            <i data-lucide="check-square" class="w-3.5 h-3.5"></i> +13rb
+                        </button>
+                        <button onclick="openDepositModal('RIKA')" class="px-3 py-2 bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Bebas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="flex justify-between items-baseline mb-1">
+                        <span id="rika-saved" class="text-2xl font-extrabold text-forest-900">Rp 0</span>
+                        <span id="rika-percent" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">0%</span>
+                    </div>
+                    <div class="w-full bg-forest-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="rika-bar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-3 border-t border-forest-50 text-xs">
+                    <div class="bg-forest-50/70 p-2.5 rounded-xl">
+                        <span class="text-forest-500 block">Checklist Harian</span>
+                        <span id="rika-days-count" class="font-bold text-forest-900">0 / 121 Hari</span>
+                    </div>
+                    <div class="bg-forest-50/70 p-2.5 rounded-xl">
+                        <span class="text-forest-500 block">Ceklis Terakhir Rika</span>
+                        <span id="rika-last-time" class="font-bold text-emerald-800 text-[11px]">Belum ada</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HANA CARD -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-forest-100 hover:border-forest-300 transition relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-amber-50 rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+                <div class="flex items-start justify-between mb-4 relative">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-900 font-serif font-bold text-xl flex items-center justify-center border border-amber-300 shadow-sm">
+                            H
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-lg text-forest-950">HANA</h3>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Pendaki 2</span>
+                            </div>
+                            <p class="text-xs text-forest-600">Target: Rp 1.500.000</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="quickTodayCheck('HANA')" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-xl transition flex items-center gap-1" title="Ceklis otomatis setoran Rp13.000 berikutnya untuk Hana beserta jam sekarang">
+                            <i data-lucide="check-square" class="w-3.5 h-3.5"></i> +13rb
+                        </button>
+                        <button onclick="openDepositModal('HANA')" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Bebas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="flex justify-between items-baseline mb-1">
+                        <span id="hana-saved" class="text-2xl font-extrabold text-forest-900">Rp 0</span>
+                        <span id="hana-percent" class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">0%</span>
+                    </div>
+                    <div class="w-full bg-forest-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="hana-bar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-3 border-t border-forest-50 text-xs">
+                    <div class="bg-forest-50/70 p-2.5 rounded-xl">
+                        <span class="text-forest-500 block">Checklist Harian</span>
+                        <span id="hana-days-count" class="font-bold text-forest-900">0 / 121 Hari</span>
+                    </div>
+                    <div class="bg-forest-50/70 p-2.5 rounded-xl">
+                        <span class="text-forest-500 block">Ceklis Terakhir Hana</span>
+                        <span id="hana-last-time" class="font-bold text-amber-800 text-[11px]">Belum ada</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-forest-100 flex overflow-x-auto gap-1 mb-6">
+            <button onclick="switchTab('checklist')" id="tab-checklist" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-forest-800 text-white shadow-sm">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i> Checklist & Jam
+            </button>
+            <button onclick="switchTab('auditlog')" id="tab-auditlog" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-forest-700 hover:bg-forest-50 transition flex items-center justify-center gap-2">
+                <i data-lucide="clock-4" class="w-4 h-4"></i> Log Jam Mutasi Bank
+            </button>
+            <button onclick="switchTab('deposits')" id="tab-deposits" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-forest-700 hover:bg-forest-50 transition flex items-center justify-center gap-2">
+                <i data-lucide="wallet" class="w-4 h-4"></i> Setoran Bebas
+            </button>
+            <button onclick="switchTab('budget')" id="tab-budget" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-forest-700 hover:bg-forest-50 transition flex items-center justify-center gap-2">
+                <i data-lucide="tent" class="w-4 h-4"></i> Rincian Budget
+            </button>
+        </div>
+
+        <!-- TAB 1: CHECKLIST HARIAN DENGAN STEMPEL JAM OTOMATIS -->
+        <section id="view-checklist" class="space-y-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-forest-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-forest-100">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-forest-950 flex items-center gap-2">
+                            <i data-lucide="trees" class="w-5 h-5 text-forest-600"></i>
+                            Checklist Nabung Rp 13.000 / Hari
+                        </h3>
+                        <p class="text-xs sm:text-sm text-forest-600 mt-1">
+                            Abis transfer ke bank bersama, langsung klik tanggalnya! <strong>Jam & tanggal ceklis otomatis terekam</strong> untuk pencocokan mutasi bank.
+                        </p>
+                    </div>
+                    
+                    <!-- Filter Orang untuk Checklist -->
+                    <div class="flex items-center gap-2 bg-forest-50 p-1 rounded-xl border border-forest-200 self-start">
+                        <button onclick="setChecklistPerson('RIKA')" id="chk-person-RIKA" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+                            Jadwal RIKA
+                        </button>
+                        <button onclick="setChecklistPerson('HANA')" id="chk-person-HANA" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-forest-700 hover:bg-forest-100 transition">
+                            Jadwal HANA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Month Selector Pills -->
+                <div class="flex flex-wrap gap-2 my-4" id="month-tabs">
+                    <button onclick="selectMonth('2026-12')" data-month="2026-12" class="month-btn px-4 py-2 rounded-xl text-xs font-bold bg-forest-800 text-white transition">
+                        Desember 2026 (31 Hari)
+                    </button>
+                    <button onclick="selectMonth('2027-01')" data-month="2027-01" class="month-btn px-4 py-2 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100 transition">
+                        Januari 2027 (31 Hari)
+                    </button>
+                    <button onclick="selectMonth('2027-02')" data-month="2027-02" class="month-btn px-4 py-2 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100 transition">
+                        Februari 2027 (28 Hari)
+                    </button>
+                    <button onclick="selectMonth('2027-03')" data-month="2027-03" class="month-btn px-4 py-2 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100 transition">
+                        Maret 2027 (31 Hari)
+                    </button>
+                </div>
+
+                <!-- Month Summary Strip -->
+                <div class="bg-forest-50/80 rounded-2xl p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 border border-forest-100 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span id="month-badge-person" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">RIKA</span>
+                        <span id="month-summary-text" class="font-medium text-forest-800">Desember 2026: 0 dari 31 hari tercentang</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="month-money-text" class="font-bold text-forest-900">Terkumpul bulan ini: Rp 0</span>
+                        <button onclick="toggleAllMonthDays()" class="text-forest-700 underline hover:text-forest-950 font-semibold">
+                            Tandai Semua Bulan Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Days Grid -->
+                <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2.5">
+                    <!-- Generated dynamically by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: LOG JAM MUTASI BANK (TIMELINE AUDIT) -->
+        <section id="view-auditlog" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-forest-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-forest-100">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-forest-950 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+                            Log Stempel Waktu & Mutasi Rekening Bersama
+                        </h3>
+                        <p class="text-xs sm:text-sm text-forest-600 mt-1">
+                            Daftar urutan waktu kapan kalian mencentang tabungan. Cocokkan jam di bawah ini dengan mutasi m-Banking jika ada transfer yang delay.
+                        </p>
+                    </div>
+                    <div class="flex gap-2 self-start">
+                        <button onclick="filterLogs('ALL')" id="log-filter-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-forest-800 text-white">Semua</button>
+                        <button onclick="filterLogs('RIKA')" id="log-filter-RIKA" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100">Rika</button>
+                        <button onclick="filterLogs('HANA')" id="log-filter-HANA" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100">Hana</button>
+                    </div>
+                </div>
+
+                <div id="audit-log-list" class="mt-4 space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: RIWAYAT SETORAN & SETORAN BEBAS -->
+        <section id="view-deposits" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-forest-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-forest-100">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-forest-950 flex items-center gap-2">
+                            <i data-lucide="banknote" class="w-5 h-5 text-forest-600"></i>
+                            Tracking Setoran Tambahan / Bebas
+                        </h3>
+                        <p class="text-xs sm:text-sm text-forest-600 mt-1">
+                            Catat setoran ekstra di luar Rp 13.000 harian (misal: nabung rapelan mingguan, bonus, atau patungan awal).
+                        </p>
+                    </div>
+                    <button onclick="openDepositModal()" class="px-4 py-2.5 bg-forest-800 hover:bg-forest-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition flex items-center gap-2 self-start">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Catat Setoran Baru
+                    </button>
+                </div>
+
+                <!-- Filter Riwayat -->
+                <div class="flex gap-2 my-4">
+                    <button onclick="filterDeposits('ALL')" id="dep-filter-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-forest-800 text-white">Semua</button>
+                    <button onclick="filterDeposits('RIKA')" id="dep-filter-RIKA" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100">Rika Saja</button>
+                    <button onclick="filterDeposits('HANA')" id="dep-filter-HANA" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100">Hana Saja</button>
+                </div>
+
+                <!-- Deposits List -->
+                <div id="deposits-list" class="space-y-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: RINCIAN BUDGET PAPANDAYAN (Editable) -->
+        <section id="view-budget" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-forest-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-forest-100">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-forest-950 flex items-center gap-2">
+                            <i data-lucide="compass" class="w-5 h-5 text-forest-600"></i>
+                <!-- Budget Summary Banner -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5">
+                    <div class="bg-forest-50 p-4 rounded-2xl border border-forest-100">
+                        <span class="text-xs text-forest-600 block">Total Rencana Pengeluaran</span>
+                        <span id="budget-total-plan" class="text-xl font-extrabold text-forest-950">Rp 0</span>
+                    </div>
+                    <div class="bg-forest-50 p-4 rounded-2xl border border-forest-100">
+                        <span class="text-xs text-forest-600 block">Target Tabungan Berdua</span>
+                        <span class="text-xl font-extrabold text-forest-950">Rp 3.000.000</span>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                        <span class="text-xs text-emerald-700 block">Selisih / Dana Aman</span>
+                        <span id="budget-diff" class="text-xl font-extrabold text-emerald-700">+Rp 535.000</span>
+                    </div>
+                </div>
+
+                <!-- Budget Table / Cards -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-forest-200 text-xs font-bold text-forest-600 uppercase tracking-wider">
+                                <th class="py-3 px-3">Kategori & Item</th>
+                                <th class="py-3 px-3">Catatan</th>
+                                <th class="py-3 px-3 text-right">Estimasi Biaya</th>
+                                <th class="py-3 px-3 text-center w-24">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budget-table-body" class="divide-y divide-forest-100 text-sm">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-forest-950 text-forest-300 py-6 px-4 text-center text-xs mt-auto border-t border-forest-900">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p class="font-medium text-forest-200">⛰️ Misi Pendakian Gunung Papandayan — Rika & Hana (2026–2027)</p>
+            <p class="text-forest-400">Data tersinkronisasi otomatis untuk digunakan bersama.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: TAMBAH / EDIT SETORAN BEBAS -->
+    <div id="deposit-modal" class="fixed inset-0 bg-forest-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-forest-100">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-serif text-xl font-bold text-forest-950">Catat Setoran Tabungan</h3>
+                <button onclick="closeDepositModal()" class="p-1.5 rounded-xl text-forest-500 hover:bg-forest-50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="deposit-form" onsubmit="handleDepositSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Penyetor</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="dep-person" value="RIKA" class="peer sr-only" checked>
+                            <div class="p-3 rounded-xl border-2 border-forest-100 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center font-bold text-sm text-forest-800 transition">
+                                RIKA
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="dep-person" value="HANA" class="peer sr-only">
+                            <div class="p-3 rounded-xl border-2 border-forest-100 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center font-bold text-sm text-forest-800 transition">
+                                HANA
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Nominal Setoran (Rp)</label>
+                    <input type="number" id="dep-amount" required min="1000" step="500" placeholder="Contoh: 50000" class="w-full px-4 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm font-semibold">
+                    <!-- Quick nominal buttons -->
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="setQuickAmount(13000)" class="px-2.5 py-1 text-xs bg-forest-50 hover:bg-forest-100 text-forest-700 rounded-lg font-medium">+13rb</button>
+                        <button type="button" onclick="setQuickAmount(50000)" class="px-2.5 py-1 text-xs bg-forest-50 hover:bg-forest-100 text-forest-700 rounded-lg font-medium">+50rb</button>
+                        <button type="button" onclick="setQuickAmount(100000)" class="px-2.5 py-1 text-xs bg-forest-50 hover:bg-forest-100 text-forest-700 rounded-lg font-medium">+100rb</button>
+                        <button type="button" onclick="setQuickAmount(250000)" class="px-2.5 py-1 text-xs bg-forest-50 hover:bg-forest-100 text-forest-700 rounded-lg font-medium">+250rb</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-forest-800 mb-1.5">Tanggal Transfer</label>
+                        <input type="date" id="dep-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-forest-800 mb-1.5">Jam Transfer (WIB)</label>
+                        <input type="time" step="1" id="dep-time" required class="w-full px-3.5 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Catatan / Bank Pengirim</label>
+                    <input type="text" id="dep-note" placeholder="Misal: Transfer BCA / SeaBank ke rekening bersama" class="w-full px-4 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeDepositModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-forest-700 hover:bg-forest-50">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-forest-800 hover:bg-forest-900 text-white shadow">Simpan Setoran</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT ITEM BUDGET -->
+    <div id="budget-modal" class="fixed inset-0 bg-forest-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-forest-100">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="budget-modal-title" class="font-serif text-xl font-bold text-forest-950">Tambah Item Budget</h3>
+                <button onclick="closeBudgetModal()" class="p-1.5 rounded-xl text-forest-500 hover:bg-forest-50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="budget-form" onsubmit="handleBudgetSubmit(event)" class="space-y-4">
+                <input type="hidden" id="budget-id">
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Kategori</label>
+                    <select id="budget-category" class="w-full px-4 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm bg-white">
+                        <option value="Transportasi">🚌 Transportasi (PP)</option>
+                        <option value="Tiket & Kawasan">🎫 Tiket Masuk & Camping</option>
+                        <option value="Perlengkapan Pribadi">🥾 Perlengkapan Pribadi</option>
+                        <option value="Keselamatan & Pribadi">🔦 Keselamatan & P3K</option>
+                        <option value="Sewa Alat Camping">⛺ Sewa Alat Camping</option>
+                        <option value="Konsumsi & Logistik">🍲 Konsumsi & Logistik</option>
+                        <option value="Dana Darurat">🩺 Dana Darurat</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Nama Kebutuhan</label>
+                    <input type="text" id="budget-name" required placeholder="Misal: Tiket Masuk & Camping 2 Orang" class="w-full px-4 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Estimasi Biaya Total (Rp)</label>
+                    <input type="number" id="budget-cost" required min="0" step="1000" placeholder="Contoh: 350000" class="w-full px-4 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Rincian / Catatan</label>
+                    <input type="text" id="budget-note" placeholder="Misal: 2 hari 1 malam di Pondok Saladah" class="w-full px-4 py-2.5 rounded-xl border border-forest-200 focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeBudgetModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-forest-700 hover:bg-forest-50">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-forest-800 hover:bg-forest-900 text-white shadow">Simpan Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Constants & Configuration
+        const DAILY_AMOUNT = 13000;
+        const INDIVIDUAL_TARGET = 1500000;
+        const TOTAL_TARGET = 3000000;
+
+        // 4 Months Configuration: Dec 2026 - Mar 2027 (Total 121 Days)
+        const MONTHS_CONFIG = [
+            { key: '2026-12', label: 'Desember 2026', year: 2026, month: 12, days: 31 },
+            { key: '2027-01', label: 'Januari 2027', year: 2027, month: 1, days: 31 },
+            { key: '2027-02', label: 'Februari 2027', year: 2027, month: 2, days: 28 },
+            { key: '2027-03', label: 'Maret 2027', year: 2027, month: 3, days: 31 }
+        ];
+
+        const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        // Firebase & Storage State
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let useCloud = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'papandayan-rika-hana';
+
+        // Format currency to IDR
+        function formatRupiah(amount) {
+            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        }
+
+        // Default Budget Items for Mount Papandayan (2 People - Adjusted to Rika & Hana's Preparation List)
+        const DEFAULT_BUDGETS = [
+            { id: 'b1', category: 'Transportasi', name: 'Transportasi PP (2 Orang)', cost: 130000, note: 'Est. Rp 50–65rb/orang PP sampai area Papandayan' },
+            { id: 'b2', category: 'Tiket & Kawasan', name: 'Tiket Masuk, Parkir & Camping TWA Papandayan (2 Orang)', cost: 165000, note: 'Tiket libur Rp30rb x 2 + Camping Rp35rb x 2 + Parkir & kawasan' },
+            { id: 'b3', category: 'Perlengkapan Pribadi', name: 'Perlengkapan Pribadi (Sepatu, Jaket, Celana, Jas Hujan, Sarung Tangan)', cost: 850000, note: 'Est. Rp 355–570rb/orang (bisa lebih hemat jika sudah punya)' },
+            { id: 'b4', category: 'Keselamatan & Pribadi', name: 'Perlengkapan Keselamatan (Headlamp, P3K, Dry Bag, Botol, Buff)', cost: 320000, note: 'Est. Rp 125–200rb/orang untuk 2 orang' },
+            { id: 'b5', category: 'Sewa Alat Camping', name: 'Sewa Tenda, Carrier, Sleeping Bag, Matras & Kompor Patungan', cost: 290000, note: 'Est. Rp 105–185rb/orang (2D1N di Pondok Saladah)' },
+            { id: 'b6', category: 'Konsumsi & Logistik', name: 'Konsumsi & Air Minum 2 Hari 1 Malam (2 Orang)', cost: 310000, note: 'Rp 155rb/orang (makan berat 4x, sarapan, roti/camilan, air)' },
+            { id: 'b7', category: 'Dana Darurat', name: 'Dana Darurat & Cadangan Tak Terduga (2 Orang)', cost: 400000, note: 'Rp 200rb/orang (obat tambahan, toilet, cadangan transport)' }
+        ];
+
+        // Global Application State
+        let state = {
+            activeUser: 'RIKA',         // Who is currently using the UI ('RIKA' or 'HANA')
+            checklistPerson: 'RIKA',    // Whose calendar is being viewed
+            selectedMonth: '2026-12',   // '2026-12', '2027-01', '2027-02', '2027-03'
+            depositFilter: 'ALL',
+            logFilter: 'ALL',
+            // Data synced with Firestore (or in-memory fallback)
+            // Note: dailyChecks stores either boolean (legacy) or object:
+            // { checked: true, timestamp: 1733012345678, timeStr: "14:25:10", dateStr: "21 Nov 2026", checkedBy: "RIKA" }
+            dailyChecks: {
+                RIKA: {},
+                HANA: {}
+            },
+            deposits: [], // Array of { id, person, amount, date, timeStr, note, createdBy, createdAt }
+            budgets: []   // Array of { id, category, name, cost, note }
+        };
+
+        // Helper: Normalize checklist entry (supports both boolean and rich timestamp object)
+        function getCheckEntry(person, dateIso) {
+            const raw = state.dailyChecks?.[person]?.[dateIso];
+            if (!raw) return null;
+            if (raw === true) {
+                return { checked: true, timeStr: 'Tercatat', dateStr: dateIso, checkedBy: person, timestamp: 0 };
+            }
+            if (raw && raw.checked) {
+                return raw;
+            }
+            return null;
+        }
+
+        // Helper: Format exact current timestamp for bank verification
+        function createNowStamp() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const dateStr = `${now.getDate()} ${monthsShort[now.getMonth()]} ${now.getFullYear()}`;
+            return {
+                timestamp: now.getTime(),
+                timeStr,
+                dateStr,
+                fullLabel: `${dateStr} • ${timeStr} WIB`
+            };
+        }
+
+        // Live Clock Updater
+        function startLiveClock() {
+            const update = () => {
+                const el = document.getElementById('live-clock');
+                if (!el) return;
+                const now = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                el.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
+            };
+            update();
+            setInterval(update, 1000);
+        }
+
+        // Toast Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-forest-900 border-emerald-500 text-white' : 'bg-red-900 border-red-400 text-white';
+            const iconName = type === 'success' ? 'check-circle-2' : 'alert-circle';
+            
+            toast.className = `${bgColor} border-l-4 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Custom Confirm Modal Promise
+        function showConfirm(title, message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                const cleanup = (result) => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    resolve(result);
+                };
+
+                document.getElementById('confirm-ok').onclick = () => cleanup(true);
+                document.getElementById('confirm-cancel').onclick = () => cleanup(false);
+            });
+        }
+
+        // Initialize Firebase for Shared Real-Time Collaboration
+        async function initStorage() {
+            const statusEl = document.getElementById('sync-status');
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    currentUser = auth.currentUser;
+                    if (currentUser) {
+                        useCloud = true;
+                        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersinkronisasi Berdua`;
+                        setupFirestoreListeners();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("Cloud sync unavailable, running in local session mode:", err);
+            }
+
+            // Fallback if no Firebase config is present
+            state.budgets = [...DEFAULT_BUDGETS];
+            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Mode Sesi Aktif`;
+            renderAll();
+        }
+
+        // Firestore Real-time Listeners (Public Shared Path so Rika & Hana share data)
+        function setupFirestoreListeners() {
+            if (!useCloud || !currentUser) return;
+
+            // 1. Listen to Shared Checklist Document
+            const checklistDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_state', 'daily_checks');
+            onSnapshot(checklistDocRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    state.dailyChecks = {
+                        RIKA: data.RIKA || {},
+                        HANA: data.HANA || {}
+                    };
+                } else {
+                    setDoc(checklistDocRef, { RIKA: {}, HANA: {} }).catch(console.error);
+                }
+                renderAll();
+            }, (error) => console.error("Checklist sync error:", error));
+
+            // 2. Listen to Deposits Collection
+            const depositsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'papandayan_deposits');
+            onSnapshot(depositsColRef, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort newest date first in memory
+                list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                state.deposits = list;
+                renderAll();
+            }, (error) => console.error("Deposits sync error:", error));
+
+            // 3. Listen to Budgets Collection
+            const budgetsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets');
+            onSnapshot(budgetsColRef, async (snapshot) => {
+                if (snapshot.empty) {
+                    // Seed default budgets once
+                    for (const item of DEFAULT_BUDGETS) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets', item.id), {
+                            category: item.category,
+                            name: item.name,
+                            cost: item.cost,
+                            note: item.note
+                        });
+                    }
+                } else {
+                    const list = [];
+                    snapshot.forEach(docSnap => {
+                        list.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    state.budgets = list;
+                    renderAll();
+                }
+            }, (error) => console.error("Budgets sync error:", error));
+        }
+
+        // Save Daily Checklist change
+        async function saveDailyChecks() {
+            if (useCloud && currentUser) {
+                const checklistDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_state', 'daily_checks');
+                await setDoc(checklistDocRef, state.dailyChecks, { merge: true });
+            } else {
+                renderAll();
+            }
+        }
+
+        // Calculate Totals for Rika, Hana, and Combined
+        function calculateTotals() {
+            const rikaEntries = Object.keys(state.dailyChecks.RIKA || {}).filter(k => !!getCheckEntry('RIKA', k));
+            const hanaEntries = Object.keys(state.dailyChecks.HANA || {}).filter(k => !!getCheckEntry('HANA', k));
+
+            const rikaCheckedDays = rikaEntries.length;
+            const hanaCheckedDays = hanaEntries.length;
+
+            const rikaChecklistMoney = rikaCheckedDays * DAILY_AMOUNT;
+            const hanaChecklistMoney = hanaCheckedDays * DAILY_AMOUNT;
+
+            const rikaExtraDeposits = state.deposits
+                .filter(d => d.person === 'RIKA')
+                .reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+            const hanaExtraDeposits = state.deposits
+                .filter(d => d.person === 'HANA')
+                .reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+            const rikaTotal = rikaChecklistMoney + rikaExtraDeposits;
+            const hanaTotal = hanaChecklistMoney + hanaExtraDeposits;
+            const grandTotal = rikaTotal + hanaTotal;
+
+            return {
+                rikaCheckedDays,
+                hanaCheckedDays,
+                rikaTotal,
+                hanaTotal,
+                grandTotal
+            };
+        }
+
+        // Build Unified Timeline Logs (Checklist + Extra Deposits sorted by timestamp)
+        function buildUnifiedLogs() {
+            const logs = [];
+
+            ['RIKA', 'HANA'].forEach(person => {
+                const map = state.dailyChecks[person] || {};
+                Object.entries(map).forEach(([dateIso, val]) => {
+                    const entry = getCheckEntry(person, dateIso);
+                    if (entry) {
+                        logs.push({
+                            type: 'DAILY',
+                            person,
+                            targetDate: dateIso,
+                            amount: DAILY_AMOUNT,
+                            timeStr: entry.timeStr || '--:--:--',
+                            dateStr: entry.dateStr || dateIso,
+                            timestamp: entry.timestamp || 0,
+                            checkedBy: entry.checkedBy || person,
+                            note: `Tabungan Harian (${dateIso})`
+                        });
+                    }
+                });
+            });
+
+            state.deposits.forEach(dep => {
+                logs.push({
+                    type: 'EXTRA',
+                    person: dep.person,
+                    targetDate: dep.date,
+                    amount: Number(dep.amount || 0),
+                    timeStr: dep.timeStr || 'Tercatat',
+                    dateStr: dep.date,
+                    timestamp: dep.createdAt || 0,
+                    checkedBy: dep.createdBy || dep.person,
+                    note: dep.note || 'Setoran Bebas'
+                });
+            });
+
+            // Sort descending by timestamp (newest first)
+            logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            return logs;
+        }
+
+        // Render Summary Cards & Progress Bars
+        function renderSummary() {
+            const { rikaCheckedDays, hanaCheckedDays, rikaTotal, hanaTotal, grandTotal } = calculateTotals();
+            const logs = buildUnifiedLogs();
+
+            // Grand Total
+            document.getElementById('total-saved-display').textContent = formatRupiah(grandTotal);
+            const remainingTotal = Math.max(0, TOTAL_TARGET - grandTotal);
+            document.getElementById('remaining-target-display').textContent = remainingTotal === 0 ? '🎉 PUNCAK TERCAPAI!' : formatRupiah(remainingTotal);
+            
+            const totalPct = Math.min(100, Math.round((grandTotal / TOTAL_TARGET) * 100));
+            document.getElementById('total-progress-bar').style.width = `${totalPct}%`;
+            document.getElementById('total-percentage-text').textContent = `${totalPct}% Perjalanan Tercapai`;
+
+            // Dynamic Mountain Checkpoint Badge
+            const badgeEl = document.getElementById('motivation-badge');
+            if (grandTotal >= 3000000) badgeEl.textContent = '🏔️ Tegal Alun (Misi Selesai!)';
+            else if (grandTotal >= 2250000) badgeEl.textContent = '🌲 Pos Hutan Mati';
+            else if (grandTotal >= 1500000) badgeEl.textContent = '⛺ Camp Pondok Saladah';
+            else if (grandTotal >= 750000) badgeEl.textContent = '🌋 Melewati Kawah Baru';
+            else badgeEl.textContent = '🥾 Start Camp David';
+
+            // Last Activity Banner (Global)
+            const lastBanner = document.getElementById('last-activity-banner');
+            if (logs.length > 0) {
+                const latest = logs[0];
+                lastBanner.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i> Terakhir: <strong>${latest.person}</strong> (${formatRupiah(latest.amount)}) pukul <strong>${latest.timeStr} WIB</strong> (${latest.dateStr})`;
+            } else {
+                lastBanner.innerHTML = `<i data-lucide="history" class="w-3.5 h-3.5 text-amber-300"></i> Belum ada aktivitas checklist`;
+            }
+
+            // Rika
+            document.getElementById('rika-saved').textContent = formatRupiah(rikaTotal);
+            const rikaPct = Math.min(100, Math.round((rikaTotal / INDIVIDUAL_TARGET) * 100));
+            document.getElementById('rika-percent').textContent = `${rikaPct}%`;
+            document.getElementById('rika-bar').style.width = `${rikaPct}%`;
+            document.getElementById('rika-days-count').textContent = `${rikaCheckedDays} / 121 Hari`;
+            const rikaLatest = logs.find(l => l.person === 'RIKA');
+            document.getElementById('rika-last-time').textContent = rikaLatest ? `${rikaLatest.timeStr} (${rikaLatest.dateStr})` : 'Belum ada';
+
+            // Hana
+            document.getElementById('hana-saved').textContent = formatRupiah(hanaTotal);
+            const hanaPct = Math.min(100, Math.round((hanaTotal / INDIVIDUAL_TARGET) * 100));
+            document.getElementById('hana-percent').textContent = `${hanaPct}%`;
+            document.getElementById('hana-bar').style.width = `${hanaPct}%`;
+            document.getElementById('hana-days-count').textContent = `${hanaCheckedDays} / 121 Hari`;
+            const hanaLatest = logs.find(l => l.person === 'HANA');
+            document.getElementById('hana-last-time').textContent = hanaLatest ? `${hanaLatest.timeStr} (${hanaLatest.dateStr})` : 'Belum ada';
+        }
+
+        // Render Calendar Checklist Grid with Timestamp Display
+        function renderCalendar() {
+            const person = state.checklistPerson;
+            const monthKey = state.selectedMonth;
+            const monthCfg = MONTHS_CONFIG.find(m => m.key === monthKey);
+
+            // Update Month Tabs Styling
+            document.querySelectorAll('.month-btn').forEach(btn => {
+                if (btn.dataset.month === monthKey) {
+                    btn.className = 'month-btn px-4 py-2 rounded-xl text-xs font-bold bg-forest-800 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'month-btn px-4 py-2 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100 transition';
+                }
+            });
+
+            // Update Person Badge & Strip
+            const badge = document.getElementById('month-badge-person');
+            badge.textContent = person;
+            badge.className = person === 'RIKA' 
+                ? 'px-2.5 py-0.5 rounded-md bg-emerald-600 text-white font-bold'
+                : 'px-2.5 py-0.5 rounded-md bg-amber-500 text-forest-950 font-bold';
+
+            let monthCheckedCount = 0;
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            for (let d = 1; d <= monthCfg.days; d++) {
+                const dayStr = String(d).padStart(2, '0');
+                const dateIso = `${monthKey}-${dayStr}`;
+                const dateObj = new Date(monthCfg.year, monthCfg.month - 1, d);
+                const dayName = DAY_NAMES[dateObj.getDay()];
+                const entry = getCheckEntry(person, dateIso);
+                if (entry) monthCheckedCount++;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => toggleDayCheck(dateIso);
+
+                if (entry) {
+                    const activeColors = person === 'RIKA'
+                        ? 'bg-emerald-600 border-emerald-700 text-white shadow-sm'
+                        : 'bg-amber-500 border-amber-600 text-forest-950 shadow-sm';
+                    const subBadge = person === 'RIKA'
+                        ? 'bg-emerald-800/50 text-emerald-100'
+                        : 'bg-amber-700/20 text-forest-950';
+
+                    btn.className = `${activeColors} border rounded-2xl p-2.5 flex flex-col items-start justify-between transition transform active:scale-95 text-left`;
+                    btn.innerHTML = `
+                        <div class="w-full flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold opacity-95">${dayName}, ${d}</span>
+                            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                        </div>
+                        <span class="text-xs font-extrabold">+Rp 13.000</span>
+                        <div class="w-full mt-1.5 pt-1 border-t border-current/15 flex items-center gap-1 text-[10px] font-mono ${subBadge} px-1.5 py-0.5 rounded-md">
+                            <i data-lucide="clock" class="w-2.5 h-2.5 shrink-0"></i>
+                            <span class="truncate">${entry.timeStr}</span>
+                        </div>
+                    `;
+                } else {
+                    btn.className = `bg-forest-50/50 hover:bg-forest-100/80 border border-forest-200/80 text-forest-800 rounded-2xl p-2.5 flex flex-col items-start justify-between transition transform active:scale-95 text-left`;
+                    btn.innerHTML = `
+                        <div class="w-full flex items-center justify-between mb-1">
+                            <span class="text-xs font-semibold text-forest-600">${dayName}, ${d}</span>
+                            <div class="w-4 h-4 rounded-full border-2 border-forest-300"></div>
+                        </div>
+                        <span class="text-xs font-medium text-forest-500">Rp 13.000</span>
+                        <span class="text-[10px] text-forest-400 mt-1.5">Klik saat tf</span>
+                    `;
+                }
+                grid.appendChild(btn);
+            }
+
+            document.getElementById('month-summary-text').textContent = `${monthCfg.label}: ${monthCheckedCount} dari ${monthCfg.days} hari tercentang`;
+            document.getElementById('month-money-text').textContent = `Terkumpul bulan ini: ${formatRupiah(monthCheckedCount * DAILY_AMOUNT)}`;
+            lucide.createIcons();
+        }
+
+        // Render Audit Log (Jam Mutasi Bank)
+        function renderAuditLogs() {
+            const container = document.getElementById('audit-log-list');
+            if (!container) return;
+
+            let logs = buildUnifiedLogs();
+            if (state.logFilter !== 'ALL') {
+                logs = logs.filter(l => l.person === state.logFilter);
+            }
+
+            if (logs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 bg-forest-50/50 rounded-2xl border border-dashed border-forest-200">
+                        <i data-lucide="clock" class="w-10 h-10 text-forest-400 mx-auto mb-2"></i>
+                        <p class="text-sm font-semibold text-forest-800">Belum ada riwayat jam checklist</p>
+                        <p class="text-xs text-forest-500 mt-1">Setiap kali kalian mencentang tabungan harian, jam & tanggal otomatis tercatat di sini.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = logs.map(log => {
+                const isRika = log.person === 'RIKA';
+                const avatarClass = isRika ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200';
+                const typeBadge = log.type === 'DAILY' 
+                    ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-forest-100 text-forest-700">Harian 13rb</span>'
+                    : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">Setoran Bebas</span>';
+
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl bg-forest-50/60 border border-forest-100 hover:bg-forest-50 transition">
+                        <div class="flex items-start sm:items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl border ${avatarClass} font-bold flex items-center justify-center shrink-0">
+                                ${log.person[0]}
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-bold text-sm text-forest-950">${log.person}</span>
+                                    ${typeBadge}
+                                    <span class="text-[11px] text-forest-500">• diceklis oleh ${log.checkedBy}</span>
+                                </div>
+                                <p class="text-xs text-forest-700 mt-0.5">${log.note}</p>
+                            </div>
+                        </div>
+                        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 pl-13 sm:pl-0">
+                            <span class="font-extrabold text-sm text-emerald-700">+${formatRupiah(log.amount)}</span>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-mono font-bold bg-white px-2.5 py-0.5 rounded-lg border border-forest-200 text-forest-800 shadow-2xs">
+                                <i data-lucide="clock" class="w-3 h-3 text-emerald-600"></i> ${log.dateStr} • ${log.timeStr} WIB
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Render Extra Deposits List
+        function renderDeposits() {
+            const container = document.getElementById('deposits-list');
+            if (!container) return;
+
+            let filtered = state.deposits;
+            if (state.depositFilter !== 'ALL') {
+                filtered = filtered.filter(d => d.person === state.depositFilter);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 bg-forest-50/50 rounded-2xl border border-dashed border-forest-200">
+                        <i data-lucide="piggy-bank" class="w-10 h-10 text-forest-400 mx-auto mb-2"></i>
+                        <p class="text-sm font-semibold text-forest-800">Belum ada setoran tambahan</p>
+                        <p class="text-xs text-forest-500 mt-1">Klik tombol "Catat Setoran Baru" untuk mencatat setoran di luar Rp 13.000 harian.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(dep => {
+                const isRika = dep.person === 'RIKA';
+                const badgeClass = isRika ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+                const timeBadge = dep.timeStr ? `<span class="text-[11px] font-mono text-forest-600 bg-white px-2 py-0.5 rounded border border-forest-200">${dep.timeStr} WIB</span>` : '';
+                return `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-forest-50/60 border border-forest-100 hover:bg-forest-50 transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl ${badgeClass} font-bold flex items-center justify-center shrink-0">
+                                ${dep.person[0]}
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-sm text-forest-950">${dep.person}</span>
+                                    <span class="text-xs text-forest-500">• ${dep.date}</span>
+                                    ${timeBadge}
+                                </div>
+                                <p class="text-xs text-forest-700 mt-0.5">${dep.note || 'Setoran tabungan'}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-extrabold text-sm sm:text-base text-emerald-700">+${formatRupiah(dep.amount)}</span>
+                            <button onclick="deleteDeposit('${dep.id}')" class="p-1.5 text-forest-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus setoran">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Render Editable Budget Table
+        function renderBudgets() {
+            const tbody = document.getElementById('budget-table-body');
+            if (!tbody) return;
+            let totalBudget = 0;
+
+            tbody.innerHTML = state.budgets.map(item => {
+                totalBudget += Number(item.cost || 0);
+                return `
+                    <tr class="hover:bg-forest-50/60 transition">
+                        <td class="py-3.5 px-3">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-forest-500 block">${item.category}</span>
+                            <span class="font-bold text-forest-950">${item.name}</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-xs text-forest-600">${item.note || '-'}</td>
+                        <td class="py-3.5 px-3 text-right font-bold text-forest-900 whitespace-nowrap">${formatRupiah(item.cost)}</td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                            <button onclick="editBudget('${item.id}')" class="p-1.5 text-forest-600 hover:bg-forest-100 rounded-lg transition" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteBudget('${item.id}')" class="p-1.5 text-forest-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const planEl = document.getElementById('budget-total-plan');
+            if (planEl) planEl.textContent = formatRupiah(totalBudget);
+
+            const diff = TOTAL_TARGET - totalBudget;
+            const diffEl = document.getElementById('budget-diff');
+            if (diffEl) {
+                if (diff >= 0) {
+                    diffEl.textContent = `+${formatRupiah(diff)} (Aman)`;
+                    diffEl.className = 'text-xl font-extrabold text-emerald-700';
+                } else {
+                    diffEl.textContent = `${formatRupiah(diff)} (Over Budget)`;
+                    diffEl.className = 'text-xl font-extrabold text-red-600';
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function renderAll() {
+            renderSummary();
+            renderCalendar();
+            renderAuditLogs();
+            renderDeposits();
+            renderBudgets();
+        }
+
+        // --- INTERACTION HANDLERS (Exposed to window) ---
+
+        window.setActiveUser = (user) => {
+            state.activeUser = user;
+            state.checklistPerson = user;
+
+            const btnRika = document.getElementById('btn-user-RIKA');
+            const btnHana = document.getElementById('btn-user-HANA');
+            if (user === 'RIKA') {
+                btnRika.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-forest-950 shadow';
+                btnHana.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-forest-200 hover:text-white';
+            } else {
+                btnHana.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-400 text-forest-950 shadow';
+                btnRika.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-forest-200 hover:text-white';
+            }
+            setChecklistPerson(user);
+            showToast(`Mode ceklis aktif: ${user}`);
+        };
+
+        window.switchTab = (tabName) => {
+            ['checklist', 'auditlog', 'deposits', 'budget'].forEach(t => {
+                const section = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    btn.className = 'flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-forest-800 text-white shadow-sm';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-forest-700 hover:bg-forest-50 transition flex items-center justify-center gap-2';
+                }
+            });
+        };
+
+        window.filterLogs = (filterVal) => {
+            state.logFilter = filterVal;
+            ['ALL', 'RIKA', 'HANA'].forEach(f => {
+                const btn = document.getElementById(`log-filter-${f}`);
+                btn.className = f === filterVal
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-forest-800 text-white'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100';
+            });
+            renderAuditLogs();
+        };
+
+        // One-Click Quick Check for Next Unchecked Day (Automatic Tracker!)
+        window.quickTodayCheck = async (person) => {
+            if (!state.dailyChecks[person]) state.dailyChecks[person] = {};
+
+            // Find first unchecked day across Dec 2026 - Mar 2027
+            let targetDateIso = null;
+            let targetMonthKey = null;
+            for (const m of MONTHS_CONFIG) {
+                for (let d = 1; d <= m.days; d++) {
+                    const iso = `${m.key}-${String(d).padStart(2, '0')}`;
+                    if (!getCheckEntry(person, iso)) {
+                        targetDateIso = iso;
+                        targetMonthKey = m.key;
+                        break;
+                    }
+                }
+                if (targetDateIso) break;
+            }
+
+            if (!targetDateIso) {
+                showToast(`Semua 121 hari untuk ${person} sudah lunas tercentang! 🎉`);
+                return;
+            }
+
+            const stamp = createNowStamp();
+            state.dailyChecks[person][targetDateIso] = {
+                checked: true,
+                timestamp: stamp.timestamp,
+                timeStr: stamp.timeStr,
+                dateStr: stamp.dateStr,
+                checkedBy: state.activeUser
+            };
+
+            state.checklistPerson = person;
+            state.selectedMonth = targetMonthKey;
+            setChecklistPerson(person);
+
+            showToast(`✅ ${person} +Rp13.000 (${targetDateIso}) tercatat pukul ${stamp.timeStr} WIB`);
+            if (!useCloud) renderAll();
+            await saveDailyChecks();
+        };
+
+        // Copy WhatsApp-ready Summary Report for Bank Reconciliation
+        window.copyBankReport = () => {
+            const { rikaTotal, hanaTotal, grandTotal } = calculateTotals();
+            const logs = buildUnifiedLogs();
+            const latest = logs[0];
+            const latestText = latest 
+                ? `${latest.person} (+${formatRupiah(latest.amount)}) pada ${latest.dateStr} jam ${latest.timeStr} WIB`
+                : 'Belum ada transaksi';
+
+            const reportText = [
+                `⛰️ *LAPORAN TABUNGAN PAPANDAYAN (RIKA & HANA)*`,
+                `• Total Rekening Bersama: *${formatRupiah(grandTotal)}* / Rp 3.000.000`,
+                `• Rika: ${formatRupiah(rikaTotal)} / Rp 1.500.000`,
+                `• Hana: ${formatRupiah(hanaTotal)} / Rp 1.500.000`,
+                `• Ceklis Terakhir: ${latestText}`
+            ].join('\n');
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = reportText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            showToast('Laporan & jam ceklis terakhir disalin! Siap paste ke chat.');
+        };
+
+        window.setChecklistPerson = (person) => {
+            state.checklistPerson = person;
+            const btnRika = document.getElementById('chk-person-RIKA');
+            const btnHana = document.getElementById('chk-person-HANA');
+
+            if (person === 'RIKA') {
+                btnRika.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+                btnHana.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-forest-700 hover:bg-forest-100 transition';
+            } else {
+                btnHana.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-forest-950 shadow-sm transition';
+                btnRika.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-forest-700 hover:bg-forest-100 transition';
+            }
+            renderCalendar();
+        };
+
+        window.selectMonth = (monthKey) => {
+            state.selectedMonth = monthKey;
+            renderCalendar();
+        };
+
+        window.toggleDayCheck = async (dateIso) => {
+            const person = state.checklistPerson;
+            if (!state.dailyChecks[person]) state.dailyChecks[person] = {};
+            
+            const existing = getCheckEntry(person, dateIso);
+            if (existing) {
+                // Uncheck
+                state.dailyChecks[person][dateIso] = false;
+                showToast(`Checklist ${person} tanggal ${dateIso} dibatalkan`);
+            } else {
+                // Check with exact timestamp
+                const stamp = createNowStamp();
+                state.dailyChecks[person][dateIso] = {
+                    checked: true,
+                    timestamp: stamp.timestamp,
+                    timeStr: stamp.timeStr,
+                    dateStr: stamp.dateStr,
+                    checkedBy: state.activeUser
+                };
+                showToast(`✅ ${person} (${dateIso}) diceklis pukul ${stamp.timeStr} WIB`);
+            }
+
+            if (!useCloud) renderAll();
+            await saveDailyChecks();
+        };
+
+        window.toggleAllMonthDays = async () => {
+            const person = state.checklistPerson;
+            const monthKey = state.selectedMonth;
+            const monthCfg = MONTHS_CONFIG.find(m => m.key === monthKey);
+            if (!state.dailyChecks[person]) state.dailyChecks[person] = {};
+
+            // Check if all days in this month are already checked
+            let allChecked = true;
+            for (let d = 1; d <= monthCfg.days; d++) {
+                const dateIso = `${monthKey}-${String(d).padStart(2, '0')}`;
+                if (!getCheckEntry(person, dateIso)) {
+                    allChecked = false;
+                    break;
+                }
+            }
+
+            const newState = !allChecked;
+            const stamp = createNowStamp();
+            for (let d = 1; d <= monthCfg.days; d++) {
+                const dateIso = `${monthKey}-${String(d).padStart(2, '0')}`;
+                if (newState) {
+                    state.dailyChecks[person][dateIso] = {
+                        checked: true,
+                        timestamp: stamp.timestamp + d,
+                        timeStr: stamp.timeStr,
+                        dateStr: stamp.dateStr,
+                        checkedBy: state.activeUser
+                    };
+                } else {
+                    state.dailyChecks[person][dateIso] = false;
+                }
+            }
+
+            showToast(newState 
+                ? `Semua hari di ${monthCfg.label} untuk ${person} ditandai pukul ${stamp.timeStr} WIB`
+                : `Checklist ${monthCfg.label} untuk ${person} dikosongkan`
+            );
+
+            if (!useCloud) renderAll();
+            await saveDailyChecks();
+        };
+
+        // Deposit Modal Handlers
+        window.openDepositModal = (defaultPerson = null) => {
+            const person = defaultPerson || state.activeUser;
+            const radios = document.getElementsByName('dep-person');
+            radios.forEach(r => r.checked = (r.value === person));
+
+            document.getElementById('dep-amount').value = '';
+            document.getElementById('dep-note').value = '';
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('dep-date').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            document.getElementById('dep-time').value = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+            const modal = document.getElementById('deposit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDepositModal = () => {
+            const modal = document.getElementById('deposit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.setQuickAmount = (val) => {
+            const input = document.getElementById('dep-amount');
+            const current = Number(input.value || 0);
+            input.value = current + val;
+        };
+
+        window.handleDepositSubmit = async (e) => {
+            e.preventDefault();
+            const person = document.querySelector('input[name="dep-person"]:checked').value;
+            const amount = Number(document.getElementById('dep-amount').value);
+            const date = document.getElementById('dep-date').value;
+            const timeStr = document.getElementById('dep-time').value || createNowStamp().timeStr;
+            const note = document.getElementById('dep-note').value.trim();
+
+            if (!amount || amount <= 0) return;
+
+            const newEntry = {
+                person,
+                amount,
+                date,
+                timeStr,
+                note: note || `Setoran tabungan (${person})`,
+                createdBy: state.activeUser,
+                createdAt: Date.now()
+            };
+
+            closeDepositModal();
+            showToast(`Setoran ${formatRupiah(amount)} (${person}) jam ${timeStr} WIB dicatat!`);
+
+            if (useCloud && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'papandayan_deposits'), newEntry);
+            } else {
+                state.deposits.unshift({ id: 'dep-' + Date.now(), ...newEntry });
+                renderAll();
+            }
+        };
+
+        window.filterDeposits = (filterVal) => {
+            state.depositFilter = filterVal;
+            ['ALL', 'RIKA', 'HANA'].forEach(f => {
+                const btn = document.getElementById(`dep-filter-${f}`);
+                btn.className = f === filterVal
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-forest-800 text-white'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-forest-50 text-forest-700 hover:bg-forest-100';
+            });
+            renderDeposits();
+        };
+
+        window.deleteDeposit = async (id) => {
+            const confirmed = await showConfirm('Hapus Setoran?', 'Data setoran ini akan dihapus dari total tabungan kalian.');
+            if (!confirmed) return;
+
+            if (useCloud && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_deposits', id));
+            } else {
+                state.deposits = state.deposits.filter(d => d.id !== id);
+                renderAll();
+            }
+            showToast('Catatan setoran dihapus');
+        };
+
+        // Budget Modal Handlers
+        window.openBudgetModal = () => {
+            document.getElementById('budget-modal-title').textContent = 'Tambah Item Budget';
+            document.getElementById('budget-id').value = '';
+            document.getElementById('budget-category').value = 'Transportasi';
+            document.getElementById('budget-name').value = '';
+            document.getElementById('budget-cost').value = '';
+            document.getElementById('budget-note').value = '';
+
+            const modal = document.getElementById('budget-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.editBudget = (id) => {
+            const item = state.budgets.find(b => b.id === id);
+            if (!item) return;
+
+            document.getElementById('budget-modal-title').textContent = 'Edit Item Budget';
+            document.getElementById('budget-id').value = item.id;
+            document.getElementById('budget-category').value = item.category;
+            document.getElementById('budget-name').value = item.name;
+            document.getElementById('budget-cost').value = item.cost;
+            document.getElementById('budget-note').value = item.note || '';
+
+            const modal = document.getElementById('budget-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeBudgetModal = () => {
+            const modal = document.getElementById('budget-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.handleBudgetSubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('budget-id').value;
+            const category = document.getElementById('budget-category').value;
+            const name = document.getElementById('budget-name').value.trim();
+            const cost = Number(document.getElementById('budget-cost').value || 0);
+            const note = document.getElementById('budget-note').value.trim();
+
+            const payload = { category, name, cost, note };
+            closeBudgetModal();
+
+            if (useCloud && currentUser) {
+                if (id) {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets', id), payload);
+                    showToast('Rincian budget diperbarui!');
+                } else {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets'), payload);
+                    showToast('Pos budget baru ditambahkan!');
+                }
+            } else {
+                if (id) {
+                    const idx = state.budgets.findIndex(b => b.id === id);
+                    if (idx !== -1) state.budgets[idx] = { id, ...payload };
+                } else {
+                    state.budgets.push({ id: 'b-' + Date.now(), ...payload });
+                }
+                renderAll();
+                showToast('Budget berhasil disimpan!');
+            }
+        };
+
+        window.deleteBudget = async (id) => {
+            const confirmed = await showConfirm('Hapus Pos Budget?', 'Item pengeluaran ini akan dihapus dari daftar rincian.');
+            if (!confirmed) return;
+
+            if (useCloud && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets', id));
+            } else {
+                state.budgets = state.budgets.filter(b => b.id !== id);
+                renderAll();
+            }
+            showToast('Item budget dihapus');
+        };
+
+        window.resetToChecklistBudget = async () => {
+            const confirmed = await showConfirm('Muat Rincian Budget Foto?', 'Daftar rincian budget saat ini akan diganti dengan 7 pos persiapan 2D1N sesuai foto rincian kamu (Total Rp 2.465.000 untuk berdua).');
+            if (!confirmed) return;
+
+            if (useCloud && currentUser) {
+                for (const existing of state.budgets) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets', existing.id));
+                }
+                for (const item of DEFAULT_BUDGETS) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets', item.id), {
+                        category: item.category,
+                        name: item.name,
+                        cost: item.cost,
+                        note: item.note
+                    });
+                }
+            } else {
+                state.budgets = [...DEFAULT_BUDGETS];
+                renderAll();
+            }
+            showToast('Rincian budget persiapan 2D1N berhasil dimuat!');
+        };
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            startLiveClock();
+            initStorage();
+        });
+    </script>
+</body>
+</html>
