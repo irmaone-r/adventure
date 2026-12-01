@@ -585,13 +585,18 @@
                 </button>
             </div>
             <p class="text-xs text-forest-700 leading-relaxed mb-4">
-                Sekarang data kalian <strong>otomatis tersimpan permanen di perangkat</strong> (tidak akan hilang saat ditutup). Agar <strong>live sinkron antar HP Rika & Hana</strong> di GitHub Pages, tempelkan <strong>Firebase Database URL</strong> gratis kalian di bawah ini (cukup 1x lalu klik Salin Link untuk Hana):
+                Sekarang data kalian <strong>otomatis tersimpan permanen di perangkat</strong>. Agar <strong>live sinkron antar HP Rika & Hana</strong> di GitHub Pages, cukup <strong>paste langsung kode <code>firebaseConfig</code></strong> (yang ada <code>apiKey</code>, <code>projectId</code>, dll.) di kotak bawah ini:
             </p>
             <div class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-forest-800 mb-1">Firebase Realtime Database URL (Opsional untuk Live 2 HP)</label>
-                    <input type="url" id="sync-db-url-input" class="w-full px-3.5 py-2.5 rounded-xl border border-forest-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-forest-600" placeholder="https://nama-project-default-rtdb.firebaseio.com">
-                    <p class="text-[11px] text-forest-500 mt-1">Buat gratis 1 menit di <strong>console.firebase.google.com</strong> → Realtime Database → Start in Test Mode.</p>
+                    <label class="block text-xs font-bold text-forest-800 mb-1">Paste Kode <code>firebaseConfig</code> atau URL Database</label>
+                    <textarea id="sync-db-url-input" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-forest-200 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-forest-600" placeholder='Paste di sini, contoh:
+const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  projectId: "tabungan-papandayan",
+  databaseURL: "https://..."
+};'></textarea>
+                    <p class="text-[11px] text-forest-500 mt-1">Catatan: Di menu Firebase kiri, pastikan klik <strong>Build → Realtime Database → Create Database → Start in Test Mode</strong> agar izin simpan aktif.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-forest-800 mb-1">Kode Room Bersama</label>
@@ -816,8 +821,8 @@
                 : (storedCfg.room || 'RIKA-HANA-2026');
 
             const dbUrl = (urlDb && urlDb.trim())
-                ? urlDb.trim().replace(/\/+$/, '')
-                : (storedCfg.dbUrl || '');
+                ? normalizeFirebaseInput(urlDb)
+                : normalizeFirebaseInput(storedCfg.dbUrl || '');
 
             // Persist config if passed via share URL
             if (urlRoom || urlDb) {
@@ -826,6 +831,33 @@
                 } catch (e) {}
             }
             return { room, dbUrl };
+        }
+
+        // Smart parser: accepts full firebaseConfig snippet (apiKey, projectId, databaseURL) OR direct URL
+        function normalizeFirebaseInput(rawInput) {
+            if (!rawInput || typeof rawInput !== 'string') return '';
+            const trimmed = rawInput.trim();
+            if (!trimmed) return '';
+
+            // 1. Check if databaseURL is explicitly inside the pasted config snippet
+            const dbUrlMatch = trimmed.match(/databaseURL\s*:\s*["'`](https?:\/\/[^"'`]+)["'`]/i);
+            if (dbUrlMatch && dbUrlMatch[1]) {
+                return dbUrlMatch[1].trim().replace(/\/+$/, '');
+            }
+
+            // 2. Check if a direct Firebase URL was pasted
+            const directUrlMatch = trimmed.match(/(https?:\/\/[a-zA-Z0-9.-]+(?:firebaseio\.com|firebasedatabase\.app))/i);
+            if (directUrlMatch && directUrlMatch[1]) {
+                return directUrlMatch[1].trim().replace(/\/+$/, '');
+            }
+
+            // 3. Auto-derive default Realtime Database URL from projectId in firebaseConfig
+            const projectIdMatch = trimmed.match(/projectId\s*:\s*["'`]([a-zA-Z0-9-]+)["'`]/i);
+            if (projectIdMatch && projectIdMatch[1]) {
+                return `https://${projectIdMatch[1].trim()}-default-rtdb.firebaseio.com`;
+            }
+
+            return trimmed.replace(/\/+$/, '');
         }
 
         function getActiveRoomId() {
@@ -1967,7 +1999,15 @@
 
         window.applyRoomCode = async () => {
             const rawRoom = document.getElementById('sync-room-input').value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '') || 'RIKA-HANA-2026';
-            const rawDbUrl = document.getElementById('sync-db-url-input').value.trim().replace(/\/+$/, '');
+            const rawInput = document.getElementById('sync-db-url-input').value;
+            const rawDbUrl = normalizeFirebaseInput(rawInput);
+
+            if (rawInput.trim() && !rawDbUrl.startsWith('https://')) {
+                showToast('Kode Firebase tidak terbaca. Pastikan menyalin bagian firebaseConfig yang ada projectId / databaseURL.', 'error');
+                return;
+            }
+
+            document.getElementById('sync-db-url-input').value = rawDbUrl;
             try {
                 window.localStorage.setItem(DEVICE_CONFIG_KEY, JSON.stringify({ room: rawRoom, dbUrl: rawDbUrl }));
             } catch (e) {}
@@ -1985,7 +2025,7 @@
             closeSyncModal();
 
             if (rawDbUrl) {
-                showToast(`Menghubungkan ke Cloud Room: ${rawRoom}...`);
+                showToast(`Menghubungkan ke Firebase (${rawDbUrl})...`);
                 await initPublicCloudRelay(rawRoom, rawDbUrl);
             } else {
                 saveDeviceCache();
