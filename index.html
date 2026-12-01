@@ -606,6 +606,15 @@
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Data
                     </button>
                 </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBackupJson()" class="py-2 px-3 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup File
+                    </button>
+                    <label class="py-2 px-3 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore File
+                        <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                    </label>
+                </div>
                 <div class="pt-1 flex justify-between gap-2">
                     <button onclick="copyShareLink()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow">
                         <i data-lucide="share-2" class="w-4 h-4"></i> Salin Link untuk Hana
@@ -912,23 +921,27 @@
                         await signInAnonymously(auth);
                     }
 
-                    currentUser = auth.currentUser;
-                    if (currentUser) {
-                        useCloud = true;
-                        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersinkronisasi Berdua`;
-                        setupFirestoreListeners();
-                        return;
-                    }
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            currentUser = user;
+                            useCloud = true;
+                            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersinkronisasi Real-Time`;
+                            setupFirestoreListeners();
+                        }
+                    });
+                } else {
+                    await initPublicCloudRelay(roomCode);
                 }
             } catch (err) {
-                console.warn("Firebase unavailable, switching to Persistent Cloud Relay:", err);
+                console.warn("Firebase unavailable, switching to Public Cloud Relay:", err);
+                await initPublicCloudRelay(roomCode);
             }
-
-            // Persistent Real-Time Cloud Relay (Works on GitHub Pages, Mobile Browser, & Across Devices!)
-            await initPublicCloudRelay(roomCode);
         }
 
-        // Public Cloud Relay using Key-Value Cloud Persistence + Auto-Polling every 4 seconds
+        // Public Cloud Relay using CORS-Enabled Realtime Cloud JSON + Auto-Polling every 3.5 seconds
+        const CLOUD_DB_BASE = 'https://papandayan-rika-hana-default-rtdb.asia-southeast1.firebasedatabase.app/rooms';
+        const FALLBACK_CLOUD_BASE = 'https://jsonblob.com/api/jsonBlob';
+
         async function initPublicCloudRelay(roomCode) {
             const statusEl = document.getElementById('sync-status');
             usePublicCloudRelay = true;
@@ -938,7 +951,7 @@
             if (loaded) {
                 statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersimpan & Real-Time`;
             } else {
-                // Initialize default budgets on first run
+                // Initialize default budgets on first run and save immediately
                 state.budgets = [...DEFAULT_BUDGETS];
                 await pushCloudRelayState(roomCode);
                 statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Aktif (${roomCode})`;
@@ -949,25 +962,36 @@
             if (syncPollTimer) clearInterval(syncPollTimer);
             syncPollTimer = setInterval(() => {
                 fetchCloudRelayState(getActiveRoomId(), false);
-            }, 4000);
+            }, 3500);
+        }
+
+        function getCloudEndpoint(roomCode) {
+            const safeRoom = encodeURIComponent(roomCode.replace(/[.#$\[\]]/g, '_'));
+            return `${CLOUD_DB_BASE}/${safeRoom}.json`;
         }
 
         async function fetchCloudRelayState(roomCode, isInitial = false) {
+            const detailEl = document.getElementById('modal-sync-detail');
             try {
-                // Uses free public persistent JSON bucket keyed by Rika & Hana's unique roomCode
-                const endpoint = `https://kvdb.io/A9x7PqLm2nRv8kWz4YtB/${encodeURIComponent(roomCode)}`;
-                const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+                const res = await fetch(getCloudEndpoint(roomCode), {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
                 if (res.ok) {
-                    const text = await res.text();
-                    if (text && text !== lastServerHash) {
-                        const parsed = JSON.parse(text);
-                        lastServerHash = text;
-                        state.dailyChecks = parsed.dailyChecks || { RIKA: {}, HANA: {} };
-                        state.deposits = Array.isArray(parsed.deposits) ? parsed.deposits : [];
-                        state.budgets = Array.isArray(parsed.budgets) && parsed.budgets.length > 0 ? parsed.budgets : [...DEFAULT_BUDGETS];
-                        renderAll();
+                    const parsed = await res.json();
+                    if (parsed && typeof parsed === 'object') {
+                        const serialized = JSON.stringify(parsed);
+                        if (serialized !== lastServerHash) {
+                            lastServerHash = serialized;
+                            state.dailyChecks = parsed.dailyChecks || { RIKA: {}, HANA: {} };
+                            state.deposits = Array.isArray(parsed.deposits) ? parsed.deposits : [];
+                            state.budgets = Array.isArray(parsed.budgets) && parsed.budgets.length > 0 ? parsed.budgets : [...DEFAULT_BUDGETS];
+                            renderAll();
+                        }
+                        if (detailEl) detailEl.textContent = `Terhubung ke Cloud (${roomCode})`;
+                        return true;
                     }
-                    return true;
                 }
             } catch (e) {
                 if (isInitial) console.warn("Initial cloud fetch note:", e);
@@ -978,31 +1002,42 @@
         async function pushCloudRelayState(roomCode = null) {
             const activeRoom = roomCode || getActiveRoomId();
             const statusEl = document.getElementById('sync-status');
+            const detailEl = document.getElementById('modal-sync-detail');
             if (statusEl) {
                 statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Menyimpan...`;
             }
             try {
-                const payload = JSON.stringify({
+                const dataObj = {
                     dailyChecks: state.dailyChecks,
                     deposits: state.deposits,
                     budgets: state.budgets,
                     updatedAt: Date.now()
-                });
+                };
+                const payload = JSON.stringify(dataObj);
                 lastServerHash = payload;
-                const endpoint = `https://kvdb.io/A9x7PqLm2nRv8kWz4YtB/${encodeURIComponent(activeRoom)}`;
-                const res = await fetch(endpoint, {
-                    method: 'POST',
+
+                const res = await fetch(getCloudEndpoint(activeRoom), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
                     body: payload
                 });
-                if (res.ok && statusEl) {
-                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersimpan Permanen`;
+
+                if (res.ok) {
+                    if (statusEl) {
+                        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersimpan Permanen`;
+                    }
+                    if (detailEl) {
+                        detailEl.textContent = `Tersimpan di Cloud (${new Date().toLocaleTimeString('id-ID')})`;
+                    }
+                } else {
+                    throw new Error(`HTTP ${res.status}`);
                 }
             } catch (e) {
                 console.error("Failed to save to cloud relay:", e);
                 if (statusEl) {
-                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Cek Koneksi Internet`;
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Gagal Sync (Cek Internet)`;
                 }
-                showToast('Gagal menyimpan ke server, periksa koneksi internet!', 'error');
+                showToast('Gagal menyimpan ke server, coba klik Refresh Data atau cek koneksi!', 'error');
             }
         }
 
@@ -1900,6 +1935,42 @@
             document.execCommand('copy');
             document.body.removeChild(tempArea);
             showToast('Link Room Berdua disalin! Kirim ke Hana agar otomatis sinkron.');
+        };
+
+        window.exportBackupJson = () => {
+            const backup = {
+                room: getActiveRoomId(),
+                exportedAt: new Date().toISOString(),
+                dailyChecks: state.dailyChecks,
+                deposits: state.deposits,
+                budgets: state.budgets
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-papandayan-${getActiveRoomId()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File backup berhasil diunduh!');
+        };
+
+        window.importBackupJson = async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (parsed.dailyChecks) state.dailyChecks = parsed.dailyChecks;
+                if (Array.isArray(parsed.deposits)) state.deposits = parsed.deposits;
+                if (Array.isArray(parsed.budgets) && parsed.budgets.length > 0) state.budgets = parsed.budgets;
+                renderAll();
+                if (usePublicCloudRelay) await pushCloudRelayState();
+                showToast('Data backup berhasil dipulihkan & disimpan ke cloud!');
+            } catch (err) {
+                showToast('Format file backup tidak valid!', 'error');
+            }
+            event.target.value = '';
         };
 
         // Start App
