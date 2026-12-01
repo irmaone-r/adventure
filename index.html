@@ -158,6 +158,17 @@
                         </div>
                     </div>
 
+                    <!-- Sync Room Button -->
+                    <button onclick="openSyncModal()" class="bg-forest-950/70 hover:bg-forest-900 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-emerald-500/40 flex items-center gap-2 transition text-left" title="Atur atau bagikan kode sinkronisasi real-time antara HP Rika & Hana">
+                        <div class="p-1.5 bg-emerald-500/20 rounded-lg text-emerald-300">
+                            <i data-lucide="cloud-cog" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-emerald-300 block leading-none">Room Berdua</span>
+                            <span id="room-code-badge" class="font-mono text-xs font-bold text-white">RIKA-HANA-26</span>
+                        </div>
+                    </button>
+
                     <!-- Active User Selector -->
                     <div class="bg-forest-950/70 backdrop-blur-md p-1.5 rounded-2xl border border-forest-700/60 flex items-center gap-1">
                         <span class="text-[11px] text-forest-300 px-2 font-medium hidden sm:inline">Yang Ceklis:</span>
@@ -498,6 +509,22 @@
                     <div>
                         <h3 class="font-serif text-xl font-bold text-forest-950 flex items-center gap-2">
                             <i data-lucide="compass" class="w-5 h-5 text-forest-600"></i>
+                            Rincian Budget Pendakian (2 Orang)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-forest-600 mt-1">
+                            Rincian persiapan 2D1N (Motor/Transport, Tiket TWA, Perlengkapan, Sewa Camping, Konsumsi & Dana Darurat).
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 self-start">
+                        <button onclick="resetToChecklistBudget()" class="px-3.5 py-2.5 bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5" title="Muat ulang 7 pos anggaran sesuai foto persiapan">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Muat Rincian Foto
+                        </button>
+                        <button onclick="openBudgetModal()" class="px-4 py-2.5 bg-forest-800 hover:bg-forest-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Item Budget
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Budget Summary Banner -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5">
                     <div class="bg-forest-50 p-4 rounded-2xl border border-forest-100">
@@ -539,9 +566,54 @@
     <footer class="bg-forest-950 text-forest-300 py-6 px-4 text-center text-xs mt-auto border-t border-forest-900">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <p class="font-medium text-forest-200">⛰️ Misi Pendakian Gunung Papandayan — Rika & Hana (2026–2027)</p>
-            <p class="text-forest-400">Data tersinkronisasi otomatis untuk digunakan bersama.</p>
+            <p class="text-forest-400">Tersimpan permanen & real-time di Cloud Room Berdua.</p>
         </div>
     </footer>
+
+    <!-- MODAL: SINKRONISASI REAL-TIME RIKA & HANA -->
+    <div id="sync-modal" class="fixed inset-0 bg-forest-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-forest-100">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-emerald-100 text-emerald-800 rounded-xl">
+                        <i data-lucide="cloud-check" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-forest-950">Sinkronisasi Berdua</h3>
+                </div>
+                <button onclick="closeSyncModal()" class="p-1.5 rounded-xl text-forest-500 hover:bg-forest-50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-forest-700 leading-relaxed mb-4">
+                Data kalian tersimpan permanen di server cloud menggunakan <strong>Kode Room</strong> yang sama. Pastikan HP Rika dan HP Hana memakai Kode Room yang sama agar setiap ceklis langsung tersimpan dan muncul di kedua HP!
+            </p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-forest-800 mb-1.5">Kode Room Bersama (Bisa Dikustom)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="sync-room-input" class="flex-1 px-3.5 py-2.5 rounded-xl border border-forest-200 font-mono text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-forest-600" placeholder="RIKA-HANA-PAPANDAYAN">
+                        <button onclick="applyRoomCode()" class="px-4 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold transition">
+                            Hubungkan
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-forest-50 p-3.5 rounded-2xl border border-forest-100 flex items-center justify-between gap-2">
+                    <div class="text-xs">
+                        <span class="text-forest-500 block">Status Penyimpanan:</span>
+                        <span id="modal-sync-detail" class="font-bold text-emerald-700">Aktif & Tersimpan Otomatis</span>
+                    </div>
+                    <button onclick="forceManualSync()" class="px-3 py-2 rounded-xl bg-white border border-forest-200 hover:bg-forest-100 text-forest-800 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Data
+                    </button>
+                </div>
+                <div class="pt-1 flex justify-between gap-2">
+                    <button onclick="copyShareLink()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow">
+                        <i data-lucide="share-2" class="w-4 h-4"></i> Salin Link untuk Hana
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL: TAMBAH / EDIT SETORAN BEBAS -->
     <div id="deposit-modal" class="fixed inset-0 bg-forest-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -676,7 +748,20 @@
         let auth = null;
         let currentUser = null;
         let useCloud = false;
+        let usePublicCloudRelay = false;
+        let syncPollTimer = null;
+        let lastServerHash = '';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'papandayan-rika-hana';
+
+        // Determine Room ID from URL (?room=...) or default shared room for Rika & Hana
+        function getActiveRoomId() {
+            const params = new URLSearchParams(window.location.search);
+            const urlRoom = params.get('room');
+            if (urlRoom && urlRoom.trim()) {
+                return urlRoom.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
+            }
+            return window._customRoomId || 'RIKA-HANA-PAPANDAYAN-2026';
+        }
 
         // Format currency to IDR
         function formatRupiah(amount) {
@@ -716,53 +801,58 @@
         function getCheckEntry(person, dateIso) {
             const raw = state.dailyChecks?.[person]?.[dateIso];
             if (!raw) return null;
-            if (raw === true) {
-                return { checked: true, timeStr: 'Tercatat', dateStr: dateIso, checkedBy: person, timestamp: 0 };
-            }
-            if (raw && raw.checked) {
+            if (typeof raw === 'object' && raw.checked) {
                 return raw;
+            }
+            if (raw === true) {
+                return {
+                    checked: true,
+                    timestamp: 0,
+                    timeStr: 'Tercatat',
+                    dateStr: dateIso,
+                    checkedBy: person
+                };
             }
             return null;
         }
 
-        // Helper: Format exact current timestamp for bank verification
+        // Helper: Generate current WIB timestamp & formatted strings
         function createNowStamp() {
             const now = new Date();
             const pad = (n) => String(n).padStart(2, '0');
-            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
             const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
             const dateStr = `${now.getDate()} ${monthsShort[now.getMonth()]} ${now.getFullYear()}`;
             return {
                 timestamp: now.getTime(),
                 timeStr,
-                dateStr,
-                fullLabel: `${dateStr} • ${timeStr} WIB`
+                dateStr
             };
         }
 
-        // Live Clock Updater
+        // Live Clock in Header
         function startLiveClock() {
-            const update = () => {
+            const updateClock = () => {
                 const el = document.getElementById('live-clock');
                 if (!el) return;
                 const now = new Date();
                 const pad = (n) => String(n).padStart(2, '0');
                 el.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
             };
-            update();
-            setInterval(update, 1000);
+            updateClock();
+            setInterval(updateClock, 1000);
         }
 
-        // Toast Notification Helper
+        // Custom Toast Notification (replaces alert())
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
-            const bgColor = type === 'success' ? 'bg-forest-900 border-emerald-500 text-white' : 'bg-red-900 border-red-400 text-white';
-            const iconName = type === 'success' ? 'check-circle-2' : 'alert-circle';
-            
-            toast.className = `${bgColor} border-l-4 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
-            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-emerald-400"></i><span>${message}</span>`;
-            
+            const bgClass = type === 'error'
+                ? 'bg-red-700 text-white border-red-800'
+                : 'bg-forest-900 text-white border-forest-700';
+            toast.className = `${bgClass} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 text-emerald-300"></i><span>${message}</span>`;
             container.appendChild(toast);
             lucide.createIcons();
 
@@ -773,32 +863,42 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
-        // Custom Confirm Modal Promise
+        // Custom Confirmation Dialog (replaces confirm())
         function showConfirm(title, message) {
             return new Promise((resolve) => {
                 const modal = document.getElementById('confirm-modal');
                 document.getElementById('confirm-title').textContent = title;
                 document.getElementById('confirm-message').textContent = message;
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
+
+                const okBtn = document.getElementById('confirm-ok');
+                const cancelBtn = document.getElementById('confirm-cancel');
 
                 const cleanup = (result) => {
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
                     resolve(result);
                 };
 
-                document.getElementById('confirm-ok').onclick = () => cleanup(true);
-                document.getElementById('confirm-cancel').onclick = () => cleanup(false);
+                okBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
             });
         }
 
-        // Initialize Firebase for Shared Real-Time Collaboration
+        // Initialize Firebase or Persistent Public Cloud Relay (for GitHub Pages / Standalone Hosting)
         async function initStorage() {
             const statusEl = document.getElementById('sync-status');
+            const roomCode = getActiveRoomId();
+            const badgeEl = document.getElementById('room-code-badge');
+            if (badgeEl) badgeEl.textContent = roomCode;
+
             try {
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                     const firebaseConfig = JSON.parse(__firebase_config);
@@ -821,13 +921,89 @@
                     }
                 }
             } catch (err) {
-                console.warn("Cloud sync unavailable, running in local session mode:", err);
+                console.warn("Firebase unavailable, switching to Persistent Cloud Relay:", err);
             }
 
-            // Fallback if no Firebase config is present
-            state.budgets = [...DEFAULT_BUDGETS];
-            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Mode Sesi Aktif`;
+            // Persistent Real-Time Cloud Relay (Works on GitHub Pages, Mobile Browser, & Across Devices!)
+            await initPublicCloudRelay(roomCode);
+        }
+
+        // Public Cloud Relay using Key-Value Cloud Persistence + Auto-Polling every 4 seconds
+        async function initPublicCloudRelay(roomCode) {
+            const statusEl = document.getElementById('sync-status');
+            usePublicCloudRelay = true;
+            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Memuat Data Cloud...`;
+
+            const loaded = await fetchCloudRelayState(roomCode, true);
+            if (loaded) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersimpan & Real-Time`;
+            } else {
+                // Initialize default budgets on first run
+                state.budgets = [...DEFAULT_BUDGETS];
+                await pushCloudRelayState(roomCode);
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Aktif (${roomCode})`;
+            }
             renderAll();
+
+            // Real-time background polling so Rika & Hana see each other's updates live
+            if (syncPollTimer) clearInterval(syncPollTimer);
+            syncPollTimer = setInterval(() => {
+                fetchCloudRelayState(getActiveRoomId(), false);
+            }, 4000);
+        }
+
+        async function fetchCloudRelayState(roomCode, isInitial = false) {
+            try {
+                // Uses free public persistent JSON bucket keyed by Rika & Hana's unique roomCode
+                const endpoint = `https://kvdb.io/A9x7PqLm2nRv8kWz4YtB/${encodeURIComponent(roomCode)}`;
+                const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+                if (res.ok) {
+                    const text = await res.text();
+                    if (text && text !== lastServerHash) {
+                        const parsed = JSON.parse(text);
+                        lastServerHash = text;
+                        state.dailyChecks = parsed.dailyChecks || { RIKA: {}, HANA: {} };
+                        state.deposits = Array.isArray(parsed.deposits) ? parsed.deposits : [];
+                        state.budgets = Array.isArray(parsed.budgets) && parsed.budgets.length > 0 ? parsed.budgets : [...DEFAULT_BUDGETS];
+                        renderAll();
+                    }
+                    return true;
+                }
+            } catch (e) {
+                if (isInitial) console.warn("Initial cloud fetch note:", e);
+            }
+            return false;
+        }
+
+        async function pushCloudRelayState(roomCode = null) {
+            const activeRoom = roomCode || getActiveRoomId();
+            const statusEl = document.getElementById('sync-status');
+            if (statusEl) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> Menyimpan...`;
+            }
+            try {
+                const payload = JSON.stringify({
+                    dailyChecks: state.dailyChecks,
+                    deposits: state.deposits,
+                    budgets: state.budgets,
+                    updatedAt: Date.now()
+                });
+                lastServerHash = payload;
+                const endpoint = `https://kvdb.io/A9x7PqLm2nRv8kWz4YtB/${encodeURIComponent(activeRoom)}`;
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    body: payload
+                });
+                if (res.ok && statusEl) {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersimpan Permanen`;
+                }
+            } catch (e) {
+                console.error("Failed to save to cloud relay:", e);
+                if (statusEl) {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Cek Koneksi Internet`;
+                }
+                showToast('Gagal menyimpan ke server, periksa koneksi internet!', 'error');
+            }
         }
 
         // Firestore Real-time Listeners (Public Shared Path so Rika & Hana share data)
@@ -891,6 +1067,9 @@
             if (useCloud && currentUser) {
                 const checklistDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_state', 'daily_checks');
                 await setDoc(checklistDocRef, state.dailyChecks, { merge: true });
+            } else if (usePublicCloudRelay) {
+                renderAll();
+                await pushCloudRelayState();
             } else {
                 renderAll();
             }
@@ -1516,6 +1695,10 @@
 
             if (useCloud && currentUser) {
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'papandayan_deposits'), newEntry);
+            } else if (usePublicCloudRelay) {
+                state.deposits.unshift({ id: 'dep-' + Date.now(), ...newEntry });
+                renderAll();
+                await pushCloudRelayState();
             } else {
                 state.deposits.unshift({ id: 'dep-' + Date.now(), ...newEntry });
                 renderAll();
@@ -1539,6 +1722,10 @@
 
             if (useCloud && currentUser) {
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_deposits', id));
+            } else if (usePublicCloudRelay) {
+                state.deposits = state.deposits.filter(d => d.id !== id);
+                renderAll();
+                await pushCloudRelayState();
             } else {
                 state.deposits = state.deposits.filter(d => d.id !== id);
                 renderAll();
@@ -1601,6 +1788,16 @@
                     await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets'), payload);
                     showToast('Pos budget baru ditambahkan!');
                 }
+            } else if (usePublicCloudRelay) {
+                if (id) {
+                    const idx = state.budgets.findIndex(b => b.id === id);
+                    if (idx !== -1) state.budgets[idx] = { id, ...payload };
+                } else {
+                    state.budgets.push({ id: 'b-' + Date.now(), ...payload });
+                }
+                renderAll();
+                await pushCloudRelayState();
+                showToast('Budget tersimpan permanen!');
             } else {
                 if (id) {
                     const idx = state.budgets.findIndex(b => b.id === id);
@@ -1619,6 +1816,10 @@
 
             if (useCloud && currentUser) {
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'papandayan_budgets', id));
+            } else if (usePublicCloudRelay) {
+                state.budgets = state.budgets.filter(b => b.id !== id);
+                renderAll();
+                await pushCloudRelayState();
             } else {
                 state.budgets = state.budgets.filter(b => b.id !== id);
                 renderAll();
@@ -1642,11 +1843,63 @@
                         note: item.note
                     });
                 }
+            } else if (usePublicCloudRelay) {
+                state.budgets = [...DEFAULT_BUDGETS];
+                renderAll();
+                await pushCloudRelayState();
             } else {
                 state.budgets = [...DEFAULT_BUDGETS];
                 renderAll();
             }
             showToast('Rincian budget persiapan 2D1N berhasil dimuat!');
+        };
+
+        // Sync Room Modal Controls
+        window.openSyncModal = () => {
+            document.getElementById('sync-room-input').value = getActiveRoomId();
+            const modal = document.getElementById('sync-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeSyncModal = () => {
+            const modal = document.getElementById('sync-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.applyRoomCode = async () => {
+            const raw = document.getElementById('sync-room-input').value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
+            if (!raw) return;
+            window._customRoomId = raw;
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', raw);
+            window.history.replaceState({}, '', url);
+            document.getElementById('room-code-badge').textContent = raw;
+            lastServerHash = '';
+            closeSyncModal();
+            showToast(`Terhubung ke Room: ${raw}`);
+            await fetchCloudRelayState(raw, true);
+        };
+
+        window.forceManualSync = async () => {
+            const roomCode = getActiveRoomId();
+            lastServerHash = '';
+            const ok = await fetchCloudRelayState(roomCode, true);
+            showToast(ok ? 'Data terbaru berhasil dimuat dari server!' : 'Menyinkronkan data...');
+        };
+
+        window.copyShareLink = () => {
+            const roomCode = getActiveRoomId();
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', roomCode);
+            const tempArea = document.createElement('textarea');
+            tempArea.value = url.toString();
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showToast('Link Room Berdua disalin! Kirim ke Hana agar otomatis sinkron.');
         };
 
         // Start App
