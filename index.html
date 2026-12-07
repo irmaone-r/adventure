@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Efek Konfeti Selebrasi -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <script>
         tailwind.config = {
             darkMode: "class",
@@ -103,7 +105,7 @@
         </div>
     </div>
 
-    <!-- Modal Edit Nominal Anggaran (Menggantikan window.prompt) -->
+    <!-- Modal Edit Nominal Anggaran -->
     <div id="edit-budget-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
         <div class="bg-pine-900 border border-pine-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div>
@@ -157,12 +159,18 @@
                     </button>
                 </div>
 
-                <!-- Badge Sync Responsif (Selalu terlihat di HP & Desktop) -->
+                <!-- Badge Sync Responsif -->
                 <div id="sync-status-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-pine-900 border border-pine-700 text-pine-200">
                     <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
                     <span id="sync-text" class="hidden sm:inline">Mode Lokal</span>
                     <span id="sync-text-mobile" class="sm:hidden">Lokal</span>
                 </div>
+
+                <!-- Tombol Unggah Data Lokal ke Cloud (jika diperlukan) -->
+                <button id="push-local-to-cloud-btn" type="button" class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 transition items-center gap-1 cursor-pointer" title="Kirim data lokal di HP ini ke Cloud Firestore">
+                    <span>☁️</span>
+                    <span class="hidden md:inline">Sync HP ke Cloud</span>
+                </button>
 
                 <button id="backup-export-btn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-pine-900 hover:bg-pine-800 text-pine-100 border border-pine-700/80 transition flex items-center gap-1.5 cursor-pointer" title="Download backup JSON">
                     <span>💾</span>
@@ -260,6 +268,45 @@
                         <span class="text-xs font-bold text-white">🌿 Hutan Mati &amp; Tegal Alun</span>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- Banner Pengingat Harian Pintar + Kalender 08:00 WIB & Colek WhatsApp -->
+        <section id="daily-reminder-banner" class="bg-gradient-to-r from-pine-900/95 via-pine-900 to-earth-950/80 border border-pine-700/80 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <div id="reminder-icon-box" class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-lg shrink-0">
+                    ⏰
+                </div>
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="reminder-title" class="text-sm sm:text-base font-bold text-white">
+                            Pengingat Tabungan Harian (08:00 WIB)
+                        </h2>
+                        <span id="reminder-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40">
+                            Cek Status Hari Ini
+                        </span>
+                    </div>
+                    <p id="reminder-subtitle" class="text-xs text-pine-200 leading-relaxed">
+                        Memeriksa apakah Rika dan Hanna sudah menabung Rp13.000 hari ini...
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="reminder-quick-self-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-pine-500 hover:bg-pine-400 text-pine-950 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <span>✓</span>
+                    <span>Ceklis Punyaku Sekarang</span>
+                </button>
+
+                <button id="reminder-poke-wa-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>💬</span>
+                    <span id="reminder-poke-wa-label">Colek Partner di WA</span>
+                </button>
+
+                <button id="reminder-calendar-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-earth-500/25 hover:bg-earth-500/35 text-earth-200 border border-earth-400/50 transition flex items-center gap-1.5 cursor-pointer" title="Pasang alarm kalender berulang tiap jam 08:00 pagi di HP">
+                    <span>🔔</span>
+                    <span>Alarm 08:00 Pagi</span>
+                </button>
             </div>
         </section>
 
@@ -382,7 +429,7 @@
             </div>
         </section>
 
-        <!-- Navigasi Tab Utama (Sekarang 4 Tab!) -->
+        <!-- Navigasi Tab Utama (4 Tab Lengkap) -->
         <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 bg-pine-900/70 p-1.5 rounded-2xl border border-pine-800">
             <button data-tab="checklist" type="button" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-pine-500 text-pine-950 shadow-sm transition cursor-pointer">
                 ✅ Checklist Harian
@@ -575,7 +622,7 @@
             </div>
         </section>
 
-        <!-- TAB 4: CHECKLIST PERLENGKAPAN MENDAKI (FITUR BARU!) -->
+        <!-- TAB 4: CHECKLIST PERLENGKAPAN MENDAKI -->
         <section id="tab-gears" class="tab-panel hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <div class="lg:col-span-4 bg-pine-900/90 border border-pine-800 rounded-2xl p-5 shadow-lg h-fit space-y-4">
@@ -658,6 +705,11 @@
         const JOINT_TARGET = 3000000;
         const ROOM_CODE = "RIKA-HANA-PAPANDAYAN-2026";
         const LOCAL_STORAGE_KEY = `papandayan_tracker_v3_${ROOM_CODE}`;
+        const LEGACY_STORAGE_KEYS = [
+            `papandayan_tracker_v2_${ROOM_CODE}`,
+            `papandayan_tracker_v1_${ROOM_CODE}`,
+            `papandayan_tracker_${ROOM_CODE}`
+        ];
         const DEVICE_PROFILE_KEY = "papandayan_device_owner";
         const TARGET_TRIP_DATE = new Date("2027-04-01T00:00:00+07:00");
 
@@ -708,7 +760,8 @@
             deposits: [],
             budgets: DEFAULT_BUDGETS.map((x) => ({ ...x })),
             gears: DEFAULT_GEARS.map((x) => ({ ...x })),
-            editingBudgetId: null
+            editingBudgetId: null,
+            lastCelebratedPos: null
         };
 
         let db = null;
@@ -736,6 +789,17 @@
 
         function getCheckEntry(dateStr, person) {
             return state.checks[getCheckKey(dateStr, person)] || null;
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.65 },
+                    colors: ["#4d9d6d", "#34d399", "#fbbf24", "#ffffff"]
+                });
+            }
         }
 
         function createNowStamp() {
@@ -782,7 +846,7 @@
                 el.style.opacity = "0";
                 el.style.transform = "translateY(8px)";
                 setTimeout(() => el.remove(), 250);
-            }, 2800);
+            }, 3000);
         }
 
         function showConfirm(title, message) {
@@ -823,6 +887,7 @@
             const dot = document.getElementById("sync-dot");
             const text = document.getElementById("sync-text");
             const textMobile = document.getElementById("sync-text-mobile");
+            const pushBtn = document.getElementById("push-local-to-cloud-btn");
             if (!dot || !text) return;
 
             text.textContent = desktopLabel;
@@ -831,10 +896,16 @@
             dot.className = "w-2 h-2 rounded-full shrink-0";
             if (status === "live") {
                 dot.classList.add("bg-emerald-400", "glow-active");
+                if (pushBtn) {
+                    pushBtn.classList.remove("hidden");
+                    pushBtn.classList.add("flex");
+                }
             } else if (status === "error") {
                 dot.classList.add("bg-red-400");
+                pushBtn?.classList.add("hidden");
             } else {
                 dot.classList.add("bg-amber-400");
+                pushBtn?.classList.add("hidden");
             }
         }
 
@@ -881,13 +952,24 @@
 
         function loadLocalCache() {
             try {
-                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                let raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                // Auto-migrasi dari penyimpanan versi lama kalau ada
+                if (!raw) {
+                    for (const legacyKey of LEGACY_STORAGE_KEYS) {
+                        const legacyRaw = localStorage.getItem(legacyKey);
+                        if (legacyRaw) {
+                            raw = legacyRaw;
+                            break;
+                        }
+                    }
+                }
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
                 if (parsed.checks && typeof parsed.checks === "object") state.checks = parsed.checks;
                 if (Array.isArray(parsed.deposits)) state.deposits = parsed.deposits;
                 if (Array.isArray(parsed.budgets) && parsed.budgets.length > 0) state.budgets = parsed.budgets;
                 if (Array.isArray(parsed.gears) && parsed.gears.length > 0) state.gears = parsed.gears;
+                saveLocalCache();
             } catch (err) {
                 console.warn("Gagal memuat cache lokal:", err);
             }
@@ -937,12 +1019,22 @@
 
             unsubChecks = onSnapshot(
                 getChecklistDocRef(),
-                (snap) => {
+                async (snap) => {
                     if (snap.exists()) {
                         const data = snap.data();
-                        state.checks = data.checks && typeof data.checks === "object" ? data.checks : {};
+                        const cloudChecks = data.checks && typeof data.checks === "object" ? data.checks : {};
+                        // Gabungkan data cloud dengan data lokal yang belum sempat naik agar tidak ada yang hilang
+                        const mergedChecks = { ...state.checks, ...cloudChecks };
+                        const hadLocalOnly = Object.keys(mergedChecks).length > Object.keys(cloudChecks).length;
+                        state.checks = mergedChecks;
                         saveLocalCache();
                         renderAll();
+                        if (hadLocalOnly) {
+                            await persistChecksToCloud();
+                        }
+                    } else if (Object.keys(state.checks).length > 0) {
+                        // Jika cloud masih kosong tapi HP punya riwayat ceklis, otomatis unggah ke cloud!
+                        await persistChecksToCloud();
                     }
                     updateSyncBadge("live", "Live Sync Firestore Aktif", "Live");
                 },
@@ -1148,21 +1240,32 @@
             const statusEl = document.getElementById("elevation-status-text");
             const pillEl = document.getElementById("elevation-milestone-pill");
 
+            let currentLevel = 0;
             let currentTitle = "Pos 1: Camp David";
             let currentDesc = "Langkah awal menuju puncak Papandayan — tetap konsisten Rp13.000/hari!";
             if (pct >= 100) {
+                currentLevel = 100;
                 currentTitle = "Puncak: Tegal Alun (100%)";
                 currentDesc = "Target Rp3.000.000 tercapai! Saatnya siap-siap mendaki bareng ke Papandayan!";
             } else if (pct >= 75) {
+                currentLevel = 75;
                 currentTitle = "Pos 3: Hutan Mati (75%+)";
                 currentDesc = "Melewati eksotisme Hutan Mati, satu tahap lagi menuju Tegal Alun!";
             } else if (pct >= 50) {
+                currentLevel = 50;
                 currentTitle = "Pos 2: Pondok Saladah (50%+)";
                 currentDesc = "Setengah perjalanan terlampaui! Area camp impian makin dekat.";
             } else if (pct >= 25) {
+                currentLevel = 25;
                 currentTitle = "Pos 1: Kawah Papandayan (25%+)";
                 currentDesc = "Asap belerang kawah mulai terlihat—semangat terus Rika & Hanna!";
             }
+
+            if (state.lastCelebratedPos !== null && currentLevel > state.lastCelebratedPos) {
+                triggerConfetti();
+                showToast(`🎉 Selamat! Kalian berhasil mencapai ${currentTitle}!`, "success");
+            }
+            state.lastCelebratedPos = currentLevel;
 
             if (statusEl) statusEl.textContent = currentDesc;
             if (pillEl) pillEl.textContent = currentTitle;
@@ -1215,6 +1318,129 @@
             document.getElementById("hana-last-check").textContent = totals.hanaLastStamp
                 ? `Ceklis: ${totals.hanaLastStamp.checkedAt}`
                 : "Belum ada ceklis";
+
+            renderDailyReminderBanner();
+        }
+
+        function getActiveTodayDateStr() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, "0");
+            const dd = String(now.getDate()).padStart(2, "0");
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+            const inRange = MONTHS_CONFIG.some((m) => todayStr.startsWith(m.key));
+            return inRange ? todayStr : "2026-12-01";
+        }
+
+        function renderDailyReminderBanner() {
+            const todayStr = getActiveTodayDateStr();
+            const rikaDone = Boolean(getCheckEntry(todayStr, "RIKA")?.checked);
+            const hanaDone = Boolean(getCheckEntry(todayStr, "HANA")?.checked);
+
+            const me = state.deviceOwner;
+            const partner = me === "RIKA" ? "HANA" : "RIKA";
+            const meDone = me === "RIKA" ? rikaDone : hanaDone;
+            const partnerDone = partner === "RIKA" ? rikaDone : hanaDone;
+
+            const iconBox = document.getElementById("reminder-icon-box");
+            const titleEl = document.getElementById("reminder-title");
+            const pillEl = document.getElementById("reminder-status-pill");
+            const subEl = document.getElementById("reminder-subtitle");
+            const selfBtn = document.getElementById("reminder-quick-self-btn");
+            const pokeLabel = document.getElementById("reminder-poke-wa-label");
+
+            if (!titleEl || !subEl) return;
+
+            if (pokeLabel) {
+                pokeLabel.textContent = partnerDone
+                    ? `Kabari ${displayPersonName(partner)} di WA`
+                    : `Colek ${displayPersonName(partner)} di WA`;
+            }
+
+            if (selfBtn) {
+                selfBtn.classList.toggle("hidden", meDone);
+                selfBtn.classList.toggle("flex", !meDone);
+            }
+
+            if (rikaDone && hanaDone) {
+                if (iconBox) {
+                    iconBox.textContent = "🎉";
+                    iconBox.className = "w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-lg shrink-0";
+                }
+                titleEl.textContent = "Mantap! Tabungan Hari Ini Lengkap Berdua";
+                if (pillEl) {
+                    pillEl.textContent = "Rika ✓ • Hanna ✓";
+                    pillEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
+                }
+                subEl.textContent = `Tanggal ${todayStr} sudah aman Rp26.000 berdua. Pasang juga alarm kalender jam 08:00 pagi biar besok nggak kelupaan!`;
+            } else if (!meDone && !partnerDone) {
+                if (iconBox) {
+                    iconBox.textContent = "⏰";
+                    iconBox.className = "w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-lg shrink-0";
+                }
+                titleEl.textContent = "Jangan Lupa Nabung Hari Ini!";
+                if (pillEl) {
+                    pillEl.textContent = "Rika Belum • Hanna Belum";
+                    pillEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40";
+                }
+                subEl.textContent = `Rika dan Hanna belum ceklis Rp13.000 untuk tanggal ${todayStr}. Yuk amankan streak pendakian Papandayan kalian!`;
+            } else if (!meDone && partnerDone) {
+                if (iconBox) {
+                    iconBox.textContent = "🔥";
+                    iconBox.className = "w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-lg shrink-0";
+                }
+                titleEl.textContent = `${displayPersonName(partner)} Sudah Nabung, Giliran ${displayPersonName(me)}!`;
+                if (pillEl) {
+                    pillEl.textContent = `${displayPersonName(partner)} ✓ • ${displayPersonName(me)} Belum`;
+                    pillEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40";
+                }
+                subEl.textContent = `${displayPersonName(partner)} sudah ceklis Rp13.000 untuk ${todayStr}. Tinggal kamu nih biar kompak!`;
+            } else {
+                if (iconBox) {
+                    iconBox.textContent = "💬";
+                    iconBox.className = "w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-lg shrink-0";
+                }
+                titleEl.textContent = `${displayPersonName(me)} Sudah Aman, Tinggal ${displayPersonName(partner)}!`;
+                if (pillEl) {
+                    pillEl.textContent = `${displayPersonName(me)} ✓ • ${displayPersonName(partner)} Belum`;
+                    pillEl.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40";
+                }
+                subEl.textContent = `Kamu sudah ceklis untuk ${todayStr}. Klik tombol "Colek ${displayPersonName(partner)} di WA" supaya dia langsung ingat!`;
+            }
+        }
+
+        function openDailyCalendarAlarm() {
+            const title = encodeURIComponent("⛰️ Nabung Rp13.000 — Pendakian Papandayan (Rika & Hanna)");
+            const details = encodeURIComponent(
+                "Jangan sampai kelewat! Sisihkan Rp13.000 hari ini dan langsung ceklis di website tabungan kita:\nhttps://irmaone-r.github.io/adventure/"
+            );
+            // Jadwal mulai besok jam 08:00 - 08:15 pagi waktu lokal, berulang setiap hari (RRULE:FREQ=DAILY)
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const yyyy = tomorrow.getFullYear();
+            const mm = String(tomorrow.getMonth() + 1).padStart(2, "0");
+            const dd = String(tomorrow.getDate()).padStart(2, "0");
+            const dates = `${yyyy}${mm}${dd}T080000/${yyyy}${mm}${dd}T081500`;
+            const recur = encodeURIComponent("RRULE:FREQ=DAILY");
+
+            const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&recur=${recur}&details=${details}`;
+            window.open(gcalUrl, "_blank", "noopener,noreferrer");
+            showToast("Membuka Google Calendar jam 08:00 pagi! Tinggal klik Simpan/Save di kalender ya.", "success");
+        }
+
+        function sendWhatsAppPoke() {
+            const todayStr = getActiveTodayDateStr();
+            const me = state.deviceOwner;
+            const partner = me === "RIKA" ? "HANA" : "RIKA";
+            const partnerDone = Boolean(getCheckEntry(todayStr, partner)?.checked);
+            const totals = computeTotals();
+
+            const msg = partnerDone
+                ? `Hai ${displayPersonName(partner)}! ⛰️ Aku barusan ceklis tabungan Papandayan hari ini (${todayStr}). Total tabungan kita berdua sekarang *${formatRupiah(totals.jointTotal)}* / Rp3.000.000! 🎉\nCek di sini: https://irmaone-r.github.io/adventure/`
+                : `Halo ${displayPersonName(partner)}! ⏰ Jangan lupa nabung *Rp13.000* hari ini (${todayStr}) buat misi Gunung Papandayan kita ya! 🏔️\nLangsung ceklis di sini biar streak nggak putus: https://irmaone-r.github.io/adventure/`;
+
+            const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, "_blank", "noopener,noreferrer");
         }
 
         function renderMonthTabs() {
@@ -1633,6 +1859,12 @@
         }
 
         function setupEvents() {
+            // Tombol manual paksa sinkron cache HP ke Cloud Firestore
+            document.getElementById("push-local-to-cloud-btn")?.addEventListener("click", async () => {
+                await persistChecksToCloud();
+                showToast("Semua ceklis lokal di HP berhasil disinkronkan ke Cloud!", "success");
+            });
+
             // Pengunci Profil HP (Rika / Hanna)
             document.getElementById("device-profile-rika")?.addEventListener("click", () => {
                 state.deviceOwner = "RIKA";
@@ -1640,6 +1872,7 @@
                 localStorage.setItem(DEVICE_PROFILE_KEY, "RIKA");
                 applyDeviceProfileUI();
                 renderCalendar();
+                renderDailyReminderBanner();
                 showToast("Profil perangkat diatur ke HP Rika", "success");
             });
 
@@ -1649,7 +1882,19 @@
                 localStorage.setItem(DEVICE_PROFILE_KEY, "HANA");
                 applyDeviceProfileUI();
                 renderCalendar();
+                renderDailyReminderBanner();
                 showToast("Profil perangkat diatur ke HP Hanna", "success");
+            });
+
+            // Tombol Banner Pengingat Harian (Ceklis Mandiri, Colek WA & Alarm Kalender 08:00 Pagi)
+            document.getElementById("reminder-quick-self-btn")?.addEventListener("click", () => {
+                quickCheckToday(state.deviceOwner);
+            });
+            document.getElementById("reminder-poke-wa-btn")?.addEventListener("click", () => {
+                sendWhatsAppPoke();
+            });
+            document.getElementById("reminder-calendar-btn")?.addEventListener("click", () => {
+                openDailyCalendarAlarm();
             });
 
             // Modal Edit Nominal Anggaran
@@ -1831,7 +2076,7 @@
                 showToast("Item anggaran ditambahkan", "success");
             });
 
-            // Fix Bug Duplikasi Saat Muat Ulang Rincian Default
+            // Muat Ulang Rincian Default (tanpa duplikasi)
             document.getElementById("reset-default-budget-btn")?.addEventListener("click", async () => {
                 const ok = await showConfirm(
                     "Muat Ulang Rincian Default",
